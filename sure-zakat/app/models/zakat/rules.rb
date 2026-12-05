@@ -184,14 +184,41 @@ class Zakat::Rules
         return build(account, date, "loans", :missing_data, balance, converted, 0, "loan_schedule_missing", "installments")
       end
 
-      payments = loan.amortization_schedule.payments
+      schedule = loan_schedule(account)
       window_end = lunar_year_end(date)
-      upcoming = payments.select { |payment| payment.date > date && payment.date <= window_end }
-                         .sum { |payment| payment.principal.amount }
-      scheduled_balance = payments.reverse.find { |payment| payment.date <= date }&.ending_balance&.amount || loan.original_balance.amount
+      paid_by_date = schedule.last_index_on(date)
+      upcoming = schedule.principal_through(schedule.last_index_on(window_end)) - schedule.principal_through(paid_by_date)
+      scheduled_balance = paid_by_date ? schedule.payments[paid_by_date].ending_balance.amount : loan.original_balance.amount
       overdue = [ balance - scheduled_balance, 0 ].max
 
       liability_item(account, date, balance, "loans", overdue + upcoming, "loan_installments", "installments")
+    end
+
+    # A loan's payments in date order with running principal totals, so each
+    # day's window is two binary searches instead of a scan of the schedule.
+    LoanSchedule = Data.define(:payments, :dates, :cumulative_principal) do
+      def self.for(payments)
+        payments = payments.sort_by(&:date)
+        running = BigDecimal("0")
+        new(payments: payments, dates: payments.map(&:date),
+            cumulative_principal: payments.map { |payment| running += payment.principal.amount.to_d })
+      end
+
+      # Index of the last payment on or before `date`, or nil.
+      def last_index_on(date)
+        index = dates.bsearch_index { |payment_date| payment_date > date }
+        position = index.nil? ? dates.size - 1 : index - 1
+        position.negative? ? nil : position
+      end
+
+      def principal_through(index)
+        index ? cumulative_principal[index] : BigDecimal("0")
+      end
+    end
+
+    def loan_schedule(account)
+      @loan_schedules ||= {}
+      @loan_schedules[account.id] ||= LoanSchedule.for(account.accountable.amortization_schedule.payments)
     end
 
     def other_liability_item(account, date, balance)

@@ -110,17 +110,30 @@ class Zakat::Calculator
     # the two legs of an internal transfer recorded on different days do not
     # look like a drop (or a jump) in wealth.
     def in_transit_on(date, items)
+      spanning = transfers_across_days.select { |transfer| date >= transfer[:early] && date < transfer[:late] }
+      return BigDecimal("0") if spanning.empty?
+
       included_ids = items.select(&:included?).map { |item| item.account.id }.to_set
-      ledger.transfers.sum(BigDecimal("0")) do |transfer|
+      spanning.sum(BigDecimal("0")) do |transfer|
+        next 0 unless included_ids.include?(transfer[:out_account_id]) && included_ids.include?(transfer[:in_account_id])
+
+        transfer[:amount]
+      end
+    end
+
+    # Transfers whose legs land on different days, with the dates they span
+    # and the signed amount in transit, worked out once for the whole history.
+    def transfers_across_days
+      @transfers_across_days ||= ledger.transfers.filter_map do |transfer|
         out, inflow = transfer[:outflow], transfer[:inflow]
-        next 0 if out[:date] == inflow[:date]
-        next 0 unless included_ids.include?(out[:account_id]) && included_ids.include?(inflow[:account_id])
+        next if out[:date] == inflow[:date]
 
         early, late = [ out[:date], inflow[:date] ].minmax
-        next 0 unless date >= early && date < late
-
         amount = ledger.convert(out[:amount], out[:currency], out[:date]) || 0
-        out[:date] < inflow[:date] ? amount : -amount
+        {
+          early: early, late: late, out_account_id: out[:account_id], in_account_id: inflow[:account_id],
+          amount: out[:date] < inflow[:date] ? amount : -amount
+        }
       end
     end
 
