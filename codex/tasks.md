@@ -56,3 +56,7 @@ Promoted from `prompts.md` P4. Scope and acceptance criteria as written there.
 ## T5: Restore Zakat as an accessible feature
 
 Requested by the project owner. Execute `prompts.md` P5, including its scope and acceptance criteria.
+
+## T6: Prevent stale Zakat history after offsetting data changes
+
+Requested by the project owner after independent testing of `d69ab6b`. Execute `prompts.md` P6, including its regression test, cache correctness review, performance check, and reporting criteria. Prioritize correct financial figures over keeping the cross-request speedup. Respect the limits above.
