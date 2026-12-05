@@ -25,9 +25,10 @@
       <% else %>
         <span class="w-9 h-9" aria-hidden="true"></span>
       <% end %>
-      <div class="text-center min-w-0">
+      <div class="flex flex-col items-center gap-1 min-w-0" data-testid="zakat-hawl-year">
         <p class="text-sm text-secondary"><%= t(hawl.completed ? ".hawl_nav.completed" : ".hawl_nav.running") %></p>
-        <p class="text-lg font-medium text-primary">
+        <%= render UI::PeriodPicker.new(selected: "hawl-#{hawl.key}", url: zakat_path, placement: "bottom", options: zakat_hawl_options(hawls)) %>
+        <p class="text-base font-medium text-primary">
           <%= t(".hawl_nav.range_html", start: zakat_date(hawl.started_on), finish: zakat_date(hawl.ends_on)) %>
         </p>
       </div>
@@ -61,6 +62,20 @@
         <%= t(".missing") %>
       <% end %>
     </p>
+    <% if hawl&.completed && status == Zakat::Report::STATUS_DUE %>
+      <% payment = report.user.zakat_payment_for(hawl.started_on) %>
+      <div class="pt-2">
+        <% if payment %>
+          <p class="flex items-center gap-2 text-base text-success" data-testid="zakat-hawl-paid">
+            <%= icon("circle-check", color: "success") %>
+            <span><%= t(".paid_html", amount: zakat_money(payment.amount, payment.currency), date: zakat_date(payment.date), account: payment.account.name) %></span>
+          </p>
+        <% else %>
+          <%= render DS::Link.new(variant: "primary", icon: "hand-coins", text: t(".pay"), href: new_zakat_payment_path(hawl: hawl.key),
+                                  frame: :modal, data: { testid: "zakat-hawl-pay" }) %>
+        <% end %>
+      </div>
+    <% end %>
   </div>
 
   <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-primary pt-4">

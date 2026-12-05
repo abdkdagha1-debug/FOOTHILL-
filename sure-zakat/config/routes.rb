@@ -509,6 +509,7 @@ Rails.application.routes.draw do
     resources :gold_prices, only: %i[new create]
     resource :profile, only: %i[edit update]
     resource :hawl_calendar, only: :update
+    resources :payments, only: %i[new create]
     resources :receivables, only: %i[new create] do
       resources :repayments, only: %i[new create]
     end

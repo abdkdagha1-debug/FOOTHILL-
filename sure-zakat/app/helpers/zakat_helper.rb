@@ -24,6 +24,20 @@ module ZakatHelper
     zakat_ltr(Money.new(amount, currency).format, class: "privacy-sensitive")
   end
 
+  # The year picker in the Zakat card: each hawl by the year it completes,
+  # newest first. Two hawls completing in one year also show the date.
+  def zakat_hawl_options(hawls)
+    years = hawls.map { |hawl| hawl.ends_on.year }
+    hawls.reverse.map do |hawl|
+      year = hawl.ends_on.year
+      label = if !hawl.completed then t("zakat.summary.hawl_nav.year_current", year: year)
+      elsif years.count(year) > 1 then t("zakat.summary.hawl_nav.year_duplicate", year: year, date: format_date(hawl.ends_on, :long))
+      else year.to_s
+      end
+      [ "hawl-#{hawl.key}", label ]
+    end
+  end
+
   def zakat_date(date)
     return t("zakat.shared.not_available") if date.nil?
 

@@ -4,8 +4,11 @@ class ZakatController < ApplicationController
   before_action :set_report
 
   def show
-    @hawl = @report.hawl_starting(Zakat::Timeline::Filter.parse_date(params[:hawl])) || @report.headline_hawl
-    @hawl_view = params[:period] == "hawl" && @hawl.present?
+    # The card's year picker sends period=hawl-<start>; its arrows and the
+    # chart's "This hawl" send period=hawl with hawl=<start>.
+    picked = params[:period].to_s[/\Ahawl-(\d{4}-\d{2}-\d{2})\z/, 1]
+    @hawl = @report.hawl_starting(Zakat::Timeline::Filter.parse_date(picked || params[:hawl])) || @report.headline_hawl
+    @hawl_view = (picked.present? || params[:period] == "hawl") && @hawl.present?
     @filter = @hawl_view ? hawl_filter : Zakat::Timeline::Filter.from_params(params, as_of: @report.as_of)
     @timeline = @report.timeline(@filter)
     Zakat::RecordAnniversariesJob.perform_later(Current.user) if @report.accounts?
@@ -25,11 +28,11 @@ class ZakatController < ApplicationController
       @report = Current.user.zakat_report
     end
 
-    # The chart for one hawl: its whole span, with a little either side so its
-    # start and end markers are not on the edges.
+    # The chart for one hawl: exactly from its start to its anniversary, however
+    # long that is.
     def hawl_filter
       Zakat::Timeline::Filter.from_params(
-        { period: "custom", start_date: (@hawl.started_on - 14.days).iso8601, end_date: (@hawl.ends_on + 7.days).iso8601,
+        { period: "custom", start_date: @hawl.started_on.iso8601, end_date: @hawl.ends_on.iso8601,
           categories: params[:categories] },
         as_of: @report.as_of
       )

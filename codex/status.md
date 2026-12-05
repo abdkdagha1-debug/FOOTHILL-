@@ -372,3 +372,27 @@ the demo, and changes no calculation. Please queue a task with the chosen option
     0 errors (4 skips, existing). rubocop (18 files), erb_lint (5 views), biome (chart controller): clean.
   - Checked in the browser on the demo data: hawl 28 Mar 2025 → 17 Mar 2026, Zakat $2,999.39 on $119,975.78, at
     1400 px (en, ar) and 390 px (ar).
+
+## Owner request: year picker in the Zakat card, exact-hawl chart, "I paid this Zakat", calendar above the chart (no task number)
+
+- `done` in this commit. Owner's choices: label each hawl by the year it completes; record payment as a real expense
+  from a chosen cash account; Hijri/Gregorian choice above the chart; chart exactly from hawl start to anniversary.
+  - Year picker (`UI::PeriodPicker`) in the card's hawl navigator, newest first: "2026", "2027 · current hawl";
+    two hawls completing in one year add the date. Picking sends `period=hawl-<start>`, which opens that hawl in the
+    card and shows its chart. The ‹ › arrows stay.
+  - Chart for a chosen hawl: from its start to its anniversary, no padding, so its length follows the hawl
+    (>12 months is fine).
+  - "I paid this Zakat" (completed hawl with Zakat due): modal `Zakat::PaymentsController#new/create` with a cash
+    account (same writable Depository scope as lending), amount prefilled with the hawl's Zakat, and date paid.
+    `Zakat::Payment` creates one `Entry`/`Transaction` expense named "Zakat" (idempotency key; account locked),
+    queues the account sync, and stores `users.preferences["zakat_payments"][<hawl start>] = <entry id>`. No
+    migration. The card then shows "Paid <amount> on <date> from <account>". The expense lowers cash from that day,
+    so later hawls see it.
+  - The "Count my hawl in" choice and its hint moved from their own card into the chart card, above the chart.
+  - Tests: year picker + chart range; payment (one entry on double submit, amount/date, link stored, card shows
+    paid); another family's account rejected; non-due hawl 404. `ANTHROPIC_API_KEY=dummy-test-token
+    PARALLEL_WORKERS=1 bin/rails test test/models/zakat test/controllers/zakat_controller_test.rb test/models/assistant
+    test/models/assistant_test.rb test/controllers/chats_controller_test.rb test/controllers/messages_controller_test.rb
+    test/controllers/portfolios_controller_test.rb test/i18n_test.rb`: 879 runs, 6651 assertions, 0 failures, 0 errors
+    (4 skips, existing). rubocop (29 files), erb_lint (app/views/zakat): clean. Checked in the browser (ar, 1400 px):
+    picker "2026", hawl 28-03-2025 → 17-03-2026, Zakat $2,999.39, pay button and form.

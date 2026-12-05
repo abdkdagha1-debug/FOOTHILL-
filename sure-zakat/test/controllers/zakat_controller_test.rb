@@ -159,6 +159,53 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-testid='zakat-summary']", text: /Current hawl/
   end
 
+  test "the year picker opens a hawl by the year it completes, with its chart from start to anniversary" do
+    hawl = zakat_report.hawls.first
+
+    get zakat_url(period: "hawl-#{hawl.key}")
+
+    assert_select "[data-testid='zakat-hawl-year'] button", text: /#{hawl.ends_on.year}/
+    points = JSON.parse(css_select("[data-controller='zakat-chart']").first["data-zakat-chart-data-value"])["points"]
+    assert_equal hawl.ends_on.iso8601, points.last["date"]
+    assert points.first["date"] >= hawl.started_on.iso8601
+  end
+
+  test "paying a hawl's Zakat records one expense from the chosen cash account and marks the hawl paid" do
+    hawl = zakat_report.hawls.find { |candidate| candidate.completed && candidate.status == Zakat::Report::STATUS_DUE }
+    params = { zakat_payment: { account_id: @cash.id, amount: hawl.zakat_due, paid_on: hawl.ends_on, idempotency_key: SecureRandom.uuid } }
+
+    get zakat_url(hawl: hawl.key, period: "hawl")
+    assert_select "[data-testid='zakat-hawl-pay'][href=?]", new_zakat_payment_path(hawl: hawl.key)
+
+    assert_difference "Entry.count", 1 do
+      post zakat_payments_url(hawl: hawl.key), params: params
+      post zakat_payments_url(hawl: hawl.key), params: params
+    end
+    assert_redirected_to zakat_path(hawl: hawl.key, period: "hawl")
+
+    entry = @cash.entries.order(:created_at).last
+    assert_equal hawl.zakat_due, entry.amount
+    assert_equal hawl.ends_on, entry.date
+    assert_equal entry, @user.reload.zakat_payment_for(hawl.started_on)
+
+    get zakat_url(hawl: hawl.key, period: "hawl")
+    assert_select "[data-testid='zakat-hawl-paid']"
+    assert_select "[data-testid='zakat-hawl-pay']", count: 0
+  end
+
+  test "Zakat can't be paid from another family's account or for a hawl that isn't due" do
+    hawl = zakat_report.hawls.find(&:completed)
+
+    assert_no_difference "Entry.count" do
+      post zakat_payments_url(hawl: hawl.key), params: { zakat_payment: { account_id: accounts(:depository).id, amount: 10,
+                                                                          paid_on: Date.current, idempotency_key: SecureRandom.uuid } }
+    end
+    assert_response :unprocessable_entity
+
+    get new_zakat_payment_url(hawl: zakat_report.hawls.last.key)
+    assert_response :not_found
+  end
+
   test "a due Zakat sits beside the wealth and nisab of its own anniversary" do
     balances!(@cash, Date.current => 50_000)
     report = zakat_report

@@ -34,4 +34,15 @@ module User::Zakatable
     with_locked_preferences { |prefs| prefs["zakat_hawl_calendar"] = name.to_s }
     true
   end
+
+  # The expense that paid the Zakat of the hawl that started on `started_on`,
+  # if it still exists.
+  def zakat_payment_for(started_on)
+    entry_id = preferences&.dig("zakat_payments", started_on.iso8601)
+    entry_id && family.entries.find_by(id: entry_id)
+  end
+
+  def record_zakat_payment(started_on, entry)
+    with_locked_preferences { |prefs| (prefs["zakat_payments"] ||= {})[started_on.iso8601] = entry.id }
+  end
 end

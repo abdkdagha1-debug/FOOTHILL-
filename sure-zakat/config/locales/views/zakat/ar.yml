@@ -63,6 +63,18 @@ ar:
         long_term: طويل الأجل
         resale: لإعادة البيع بربح
         network_use: لاستعمال الشبكة
+    payments:
+      entry_name: زكاة
+      new:
+        title: دفعت هذه الزكاة
+        description_html: سجّل زكاة الحول %{start} ← %{finish} كمصروف من حساب نقدي. ينقص رصيده من يوم الدفع.
+        account: دُفعت من
+        account_prompt: اختر حسابًا نقديًا
+        amount: المبلغ
+        paid_on: تاريخ الدفع
+        save: سجّل الدفع
+      create:
+        saved: تم تسجيل دفع الزكاة.
     receivables:
       account_name: قرض إلى %{borrower}
       new:
@@ -152,6 +164,8 @@ ar:
       hawl: بداية الحول
       anniversary_html: تمام الحول %{date}
       no_hawl: دون النصاب
+      pay: دفعت هذه الزكاة
+      paid_html: دُفعت %{amount} في %{date} من %{account}
       assessed_on_html: حُسبت يوم تمام الحول في %{date}، بنسبة %{rate}
       hawl_nav:
         previous: الحول السابق
@@ -159,6 +173,8 @@ ar:
         completed: حول مكتمل
         running: الحول الحالي
         range_html: '%{start} ← %{finish}'
+        year_current: '%{year} · الحول الحالي'
+        year_duplicate: '%{year} · %{date}'
       details:
         title_on_html: ما انحسب يوم %{date}
         title_today: ما ينحسب اليوم
@@ -300,6 +316,10 @@ ar:
         destination_account_id: يُودع في
         amount: المبلغ
         repaid_on: تاريخ السداد
+      zakat/payment:
+        account_id: دُفعت من
+        amount: المبلغ
+        paid_on: تاريخ الدفع
   activerecord:
     attributes:
       gold_price:

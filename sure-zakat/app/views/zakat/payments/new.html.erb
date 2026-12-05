@@ -1,0 +1,25 @@
+<% accounts = Zakat::Payment.accounts_for(Current.user) %>
+<%= render DS::Dialog.new do |dialog| %>
+  <% dialog.with_header(title: t(".title")) %>
+  <% dialog.with_body do %>
+    <div dir="<%= zakat_direction %>" class="space-y-4">
+      <p class="text-sm text-secondary"><%= t(".description_html", start: zakat_date(@hawl.started_on), finish: zakat_date(@hawl.ends_on)) %></p>
+      <% if accounts.none? %>
+        <%= render DS::Alert.new(variant: :warning, message: t("zakat.receivables.new.no_cash_accounts")) %>
+      <% else %>
+        <%= styled_form_with model: @payment, url: zakat_payments_path(hawl: @hawl.key), scope: :zakat_payment, class: "space-y-3" do |form| %>
+          <% if @payment.errors.any? %>
+            <%= render "shared/form_errors", model: @payment %>
+          <% end %>
+          <%= form.hidden_field :idempotency_key %>
+          <%= form.select :account_id,
+                options_from_collection_for_select(accounts, :id, ->(account) { "#{account.name} (#{account.currency})" }, @payment.account_id),
+                { label: t(".account"), prompt: t(".account_prompt") }, { required: true } %>
+          <%= form.number_field :amount, label: t(".amount"), min: 0.01, step: 0.01, required: true %>
+          <%= form.date_field :paid_on, label: t(".paid_on"), max: Date.current, required: true %>
+          <%= form.submit t(".save") %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

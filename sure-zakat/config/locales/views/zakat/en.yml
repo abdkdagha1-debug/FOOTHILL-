@@ -59,6 +59,18 @@ en:
         long_term: Long term
         resale: To resell for gain
         network_use: To use the network
+    payments:
+      entry_name: Zakat
+      new:
+        title: I paid this Zakat
+        description_html: Record the Zakat of the hawl %{start} → %{finish} as an expense from a cash account. Its balance goes down from the day you paid.
+        account: Paid from
+        account_prompt: Choose a cash account
+        amount: Amount
+        paid_on: Date paid
+        save: Record payment
+      create:
+        saved: Zakat payment recorded.
     receivables:
       account_name: Loan to %{borrower}
       new:
@@ -148,6 +160,8 @@ en:
       hawl: Hawl started
       anniversary_html: Anniversary %{date}
       no_hawl: Below the nisab
+      pay: I paid this Zakat
+      paid_html: Paid %{amount} on %{date} from %{account}
       assessed_on_html: Assessed at the anniversary on %{date}, at %{rate}
       hawl_nav:
         previous: Previous hawl
@@ -155,6 +169,8 @@ en:
         completed: Completed hawl
         running: Current hawl
         range_html: '%{start} → %{finish}'
+        year_current: '%{year} · current hawl'
+        year_duplicate: '%{year} · %{date}'
       details:
         title_on_html: What counted on %{date}
         title_today: What counts today
@@ -296,6 +312,10 @@ en:
         destination_account_id: Paid into
         amount: Amount
         repaid_on: Date repaid
+      zakat/payment:
+        account_id: Paid from
+        amount: Amount
+        paid_on: Date paid
   activerecord:
     attributes:
       gold_price:
