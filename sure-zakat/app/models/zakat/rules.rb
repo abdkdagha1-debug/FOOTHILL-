@@ -107,7 +107,7 @@ class Zakat::Rules
     end
 
     def crypto_item(account, date, balance)
-      treatments = crypto_codes(account).map { |code| crypto_treatment(code, intent_on(account, date)) }
+      treatments = crypto_codes(account, date).map { |code| crypto_treatment(code, intent_on(account, date)) }
       treatments = [ crypto_treatment(nil, intent_on(account, date)) ] if treatments.empty?
 
       treatment, reason = treatments.uniq.one? ? treatments.first : [ :needs_review, "crypto_mixed" ]
@@ -124,11 +124,23 @@ class Zakat::Rules
       [ :needs_review, CRYPTO_BY_INTENT.include?(code) ? "crypto_intent_unknown" : "crypto_unclassified" ]
     end
 
-    # Tickers held in the account, from its holdings ("CRYPTO:BTC" -> "BTC").
-    def crypto_codes(account)
-      @crypto_codes ||= {}
-      @crypto_codes[account.id] ||= account.holdings.joins(:security).distinct.pluck("securities.ticker")
-                                           .map { |ticker| ticker.to_s.split(":").last.to_s.upcase }.compact_blank.uniq
+    # Tickers the account held on `date` ("CRYPTO:BTC" -> "BTC"): the positive
+    # holdings of its latest snapshot on or before that date. Before the first
+    # snapshot there are none, and the wallet's intent alone decides.
+    def crypto_codes(account, date)
+      snapshots = crypto_snapshots(account)
+      index = snapshots.bsearch_index { |(snapshot_date, _)| snapshot_date > date }
+      position = index.nil? ? snapshots.size - 1 : index - 1
+      position.negative? ? [] : snapshots[position].last
+    end
+
+    # [[date, tickers held that day]], oldest first.
+    def crypto_snapshots(account)
+      @crypto_snapshots ||= {}
+      @crypto_snapshots[account.id] ||= account.holdings.joins(:security).where("holdings.qty > 0")
+        .order("holdings.date").pluck("holdings.date", "securities.ticker")
+        .group_by(&:first)
+        .map { |snapshot_date, rows| [ snapshot_date, rows.map { |(_, ticker)| ticker.to_s.split(":").last.to_s.upcase }.compact_blank.uniq ] }
     end
 
     def other_asset_item(account, date, balance)

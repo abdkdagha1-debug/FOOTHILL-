@@ -54,6 +54,41 @@ class Zakat::PolicyTest < ActiveSupport::TestCase
     assert_equal "crypto_mixed", item_for(wallet).reason
   end
 
+  test "a wallet is classified by the coins it holds on each date" do
+    wallet = zakat_account(Crypto, name: "Swapped wallet")
+    balances!(wallet, START => 1_000)
+    add_holding(wallet, "CRYPTO:SOL", date: START)
+    add_holding(wallet, "CRYPTO:SOL", date: Date.current, qty: 0)
+    add_holding(wallet, "CRYPTO:BTC", date: Date.current)
+
+    today = item_for(wallet)
+    assert today.included?
+    assert_equal "crypto_counted", today.reason
+    assert_equal BigDecimal("1000"), today.counted_amount
+
+    [ START, START + 30.days ].each do |date|
+      earlier = item_for(wallet, date)
+      assert earlier.needs_review?, date.to_s
+      assert_equal "crypto_intent_unknown", earlier.reason
+    end
+  end
+
+  test "before the first holdings snapshot, or with none, the wallet's intent decides" do
+    late = zakat_account(Crypto, name: "Late snapshot")
+    balances!(late, START => 1_000)
+    add_holding(late, "CRYPTO:BTC", date: START + 30.days)
+    Zakat::HoldingIntent.create!(account: late, intent: "resale", effective_on: START)
+
+    empty = zakat_account(Crypto, name: "No holdings")
+    balances!(empty, START => 1_000)
+    Zakat::HoldingIntent.create!(account: empty, intent: "network_use", effective_on: START)
+
+    assert_equal "crypto_resale", item_for(late, START).reason
+    assert_equal "crypto_counted", item_for(late).reason
+    assert item_for(empty).excluded?
+    assert_equal "crypto_network_use", item_for(empty).reason
+  end
+
   test "trading shares count in full and long-term shares count 25% as an estimate" do
     trading = zakat_account(Investment, name: "Trading")
     long_term = zakat_account(Investment, name: "Pension")
@@ -136,9 +171,9 @@ class Zakat::PolicyTest < ActiveSupport::TestCase
       wallet
     end
 
-    def add_holding(account, ticker)
+    def add_holding(account, ticker, date: START, qty: 1)
       security = Security.find_or_create_by!(ticker: ticker) { |record| record.name = ticker }
-      account.holdings.create!(security: security, date: START, qty: 1, price: 1, amount: 1, currency: "USD")
+      account.holdings.create!(security: security, date: date, qty: qty, price: 1, amount: qty, currency: "USD")
     end
 
     # A schedule whose balance after its last past payment is scheduled_balance,
