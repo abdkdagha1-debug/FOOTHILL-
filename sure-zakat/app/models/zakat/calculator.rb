@@ -22,13 +22,16 @@ class Zakat::Calculator
   Event = Data.define(:type, :date, :details)
   Anniversary = Data.define(:hawl_started_on, :anniversary_on, :status, :net, :nisab, :zakat_due)
 
-  attr_reader :ledger, :rules, :known_hawl_started_on
+  attr_reader :ledger, :rules, :known_hawl_started_on, :calendar
+
+  delegate :rate, to: :calendar
 
   # cache_key fingerprints everything the daily history is computed from;
   # with one, the history is reused across requests until that data changes.
-  def initialize(ledger:, known_hawl_started_on: nil, cache_key: nil)
+  def initialize(ledger:, known_hawl_started_on: nil, cache_key: nil, calendar: Zakat::HawlCalendar.for(nil))
     @ledger = ledger
-    @rules = Zakat::Rules.new(ledger)
+    @calendar = calendar
+    @rules = Zakat::Rules.new(ledger, calendar: calendar)
     @known_hawl_started_on = known_hawl_started_on
     @cache_key = cache_key
   end
@@ -82,7 +85,7 @@ class Zakat::Calculator
   end
 
   def anniversary_for(start_date)
-    Zakat::HijriDate.from_date(start_date).next_year.to_date
+    calendar.year_after(start_date)
   end
 
   def items_on(date)
@@ -236,7 +239,7 @@ class Zakat::Calculator
       status, due = if !day.known?
         [ "insufficient_data", nil ]
       elsif day.net >= day.nisab
-        [ "due", (day.net * Zakat::Rules::ZAKAT_RATE).round(2) ]
+        [ "due", (day.net * rate).round(2) ]
       else
         [ "below_nisab", BigDecimal("0") ]
       end

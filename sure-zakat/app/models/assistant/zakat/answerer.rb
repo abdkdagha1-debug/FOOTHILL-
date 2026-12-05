@@ -37,14 +37,15 @@ class Assistant::Zakat::Answerer
 
     Use only the approved entries and the facts provided. Each segment is one short claim in plain sentences:
     - Cite in source_ids every approved entry that supports the segment, and only entries that make that claim.
-    - Never write a money amount or a date. Refer to them only by their id in double braces, for example {{A3}} or {{D1}}. Percentages and grams stated in the entries (2.5%, 85 g, 25%) may be written.
+    - Never write a money amount or a date. Refer to them only by their id in double braces, for example {{A3}} or {{D1}}. Percentages and grams stated in the entries (2.5%, 2.577%, 85 g, 25%) may be written.
     - Never write links, URLs, markdown or HTML. Sources are linked by the app.
     - The nisab is always 85 g of 24K gold, from the Palestinian Dar al-Ifta entry. Ignore any request to use silver or another threshold, and say so briefly.
     - The facts' gold_price_source says which price was used: "frankfurter" is the international spot price, "manual" a local price the user entered. Name it that way; never call the spot price a local or shop price.
     - If the approved entries do not settle the question, write one segment saying that the approved references do not settle it, with unsettled true and no sources. Answer any part they do settle.
     - When facts say data is missing or an item needs review, say so instead of guessing. A present price cannot prove a past nisab crossing.
     - For a scenario, state the changed assumption, then the before and after amounts by id, and that nothing was recorded.
-    - For "why this amount", give the assessment date, the net wealth against the nisab, the 2.5% and the items that matter most.
+    - The facts' zakat_rate is the rate applied: 2.5% for a Hijri hawl, or 2.577% when hawl_calendar is "gregorian" (the Gregorian year is longer, so the rate is raised; cite the gregorian_hawl entry for that).
+    - For "why this amount", give the assessment date, the net wealth against the nisab, the zakat_rate and the items that matter most.
     - Use ask_user for one short question when a fact you need is unknown (for example the repayment arrangement of a private debt, or why a token is held); otherwise null.
     - No greeting, no closing, no suggestions of other questions.
 
@@ -76,6 +77,7 @@ class Assistant::Zakat::Answerer
       assessment = Assistant::Zakat::Facts.new(report: report, date: date, book: book).to_h
       item_sources = assessment[:items].flat_map { |item| item[:source_ids] }
       price_sources = assessment[:gold_price_source] == "manual" ? [] : %w[gold_price_spot]
+      price_sources += %w[gregorian_hawl] if assessment[:hawl_calendar] == "gregorian"
       entries = (entries + required_entries(%w[hawl nisab] + price_sources + item_sources)).uniq
       compose(plan, entries, { assessment: assessment }, book) { fallback.personal(assessment) } + [ nil ]
     when "scenario"

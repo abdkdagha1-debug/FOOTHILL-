@@ -132,6 +132,6 @@ class Zakat::Scenario
       return nil unless day.known?
       return BigDecimal("0") if day.net < day.nisab
 
-      (day.net * Zakat::Rules::ZAKAT_RATE).round(2)
+      (day.net * report.zakat_rate).round(2)
     end
 end

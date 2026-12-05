@@ -508,6 +508,7 @@ Rails.application.routes.draw do
   namespace :zakat do
     resources :gold_prices, only: %i[new create]
     resource :profile, only: %i[edit update]
+    resource :hawl_calendar, only: :update
     resources :receivables, only: %i[new create] do
       resources :repayments, only: %i[new create]
     end

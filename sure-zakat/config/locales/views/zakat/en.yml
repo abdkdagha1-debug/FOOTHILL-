@@ -107,6 +107,12 @@ en:
         save: Save
       update:
         saved: Hawl start saved.
+    hawl_calendars:
+      update:
+        saved:
+          hijri: Your hawl is now counted in Hijri years, at 2.5%.
+          gregorian: Your hawl is now counted in Gregorian years, at 2.577%.
+        invalid: Choose the Hijri or the Gregorian year.
     show:
       title: Zakat
       how_calculated: How was this calculated?
@@ -115,6 +121,14 @@ en:
         description: Add your accounts to see whether Zakat is due.
         action: Add an account
       ask: Ask about my Zakat
+      calendar:
+        title: Count my hawl in
+        label: Hawl calendar
+        hijri: Hijri year · 2.5%
+        gregorian: Gregorian year · 2.577%
+        hijri_note: The hawl is a Hijri year of about 354 days, so Zakat is 2.5%.
+        gregorian_note: A Gregorian year is about 11 days longer, so the rate rises to 2.577% (2.5 × 365 ÷ 354).
+        source: 'Source:'
     summary:
       headline:
         due: Zakat due
@@ -149,7 +163,7 @@ en:
       deductions: Deductions
       net_wealth: Net zakatable wealth
       nisab: Nisab
-      two_and_half_percent: Zakat (2.5%)
+      zakat_at_rate_html: Zakat (%{rate})
       nisab_explanation_html: 'Nisab: %{grams} g × %{price} per gram on %{date} (%{source}).'
       nisab_conversion_html: Converted from %{from} to %{to} at %{rate}.
       nisab_spot_note: This is the international spot price, not a local shop price. A local 24K price you enter for this day replaces it.
@@ -229,8 +243,8 @@ en:
         payment: Of this, %{deferred} is on money owed to you and can wait until it is collected; %{now} is payable now.
         review: Some items need review and count as zero until you decide them.
         status:
-          due: 'Zakat due for the hawl that completed on %{date}: %{zakat}, which is 2.5% of net zakatable wealth of %{net}, at or above the nisab of %{nisab}.'
-          estimate: 'If your wealth stays at or above the nisab until %{next}, Zakat would be about %{zakat}: 2.5% of %{net}. This is an estimate.'
+          due: 'Zakat due for the hawl that completed on %{date}: %{zakat}, which is %{rate} of net zakatable wealth of %{net}, at or above the nisab of %{nisab}.'
+          estimate: 'If your wealth stays at or above the nisab until %{next}, Zakat would be about %{zakat}: %{rate} of %{net}. This is an estimate.'
           below_nisab: Net zakatable wealth of %{net} is below the nisab of %{nisab}, so no Zakat is due now.
           insufficient_data: Some information is missing for %{date}, so the amount cannot be worked out yet.
         scenario:

@@ -25,9 +25,16 @@ class Zakat::Report
     @calculator ||= Zakat::Calculator.new(
       ledger: ledger,
       known_hawl_started_on: user.zakat_profile&.known_hawl_started_on,
-      cache_key: history_fingerprint
+      cache_key: history_fingerprint,
+      calendar: calendar
     )
   end
+
+  def calendar
+    @calendar ||= user.zakat_hawl_calendar
+  end
+
+  delegate :rate, to: :calendar, prefix: :zakat
 
   # Changes whenever any record the daily history reads is added, changed or
   # removed: the accounts and their details, balances, entries and transfers,
@@ -44,7 +51,7 @@ class Zakat::Report
     end
 
     parts = [
-      Zakat::Knowledge.policy_version, as_of, family.id, family.currency, ids, accountables,
+      Zakat::Knowledge.policy_version, calendar.name, as_of, family.id, family.currency, ids, accountables,
       row_digest(Account.where(id: ids)),
       row_digest(Balance.where(account_id: ids)),
       row_digest(Entry.where(account_id: ids)),
@@ -114,7 +121,7 @@ class Zakat::Report
   def estimated_zakat
     return nil unless today&.known? && hawl_started_on && today.at_or_above_nisab?
 
-    (today.net * Zakat::Rules::ZAKAT_RATE).round(2)
+    (today.net * zakat_rate).round(2)
   end
 
   def policy_version
@@ -140,7 +147,7 @@ class Zakat::Report
     return nil if total.nil?
 
     receivables = items.select { |item| item.category == "receivables" && item.included? }
-    share = ->(items) { (items.sum(BigDecimal("0")) { |item| item.counted_amount.to_d } * Zakat::Rules::ZAKAT_RATE).round(2) }
+    share = ->(items) { (items.sum(BigDecimal("0")) { |item| item.counted_amount.to_d } * zakat_rate).round(2) }
     deferred = [ share.call(receivables.select { |item| item.account.accountable.zakat_deferred? }), total ].min
     undecided = share.call(receivables.select { |item| item.account.accountable.zakat_payment_choice.blank? })
 

@@ -232,3 +232,25 @@ caption to "spot price by default; a local price you enter takes precedence".
     test/controllers/chats_controller_test.rb test/controllers/messages_controller_test.rb`: 155 runs, 2554
     assertions, 0 failures, 0 errors. `bin/rubocop` on both files: no offenses. These chat and message tests
     stub the provider, so they passed without a token.
+
+## Owner request: Gregorian hawl at 2.577% (no task number)
+
+- `done` in this commit. The owner asked for a clear choice of a Gregorian hawl at 2.577%, verified against sources first.
+  - Sources checked: Egyptian Dar al-Ifta fatwa 19862 (lunar by default; the Gregorian year is allowed with the
+    rate raised to 2.577%, i.e. 2.5 × 365 ÷ 354) and AAOIFI Shari'ah Standard 35 (2.577% for a solar year), with
+    NZF and IslamOnline reporting the same figure. Added as the `gregorian_hawl` ruling entry in
+    `config/zakat/knowledge.yml`; `policy_version` raised to `faraz-adam-2026-12b`.
+  - `/zakat` has a "Count my hawl in" card with a segmented control: Hijri year · 2.5% (default) or Gregorian
+    year · 2.577%, with a one-line explanation and, for Gregorian, the fatwa link. The choice is a PATCH to
+    `/zakat/hawl_calendar` and is stored in `users.preferences["zakat_hawl_calendar"]` (no migration, by the
+    owner's decision). Unknown values are rejected.
+  - New `Zakat::HawlCalendar` holds the rate and the year step. The calculator's anniversaries, the rules' "coming
+    year" window for loans and other debts, the estimate, the payment split, the breakdown ("Zakat (2.577%)"),
+    scenarios and the assistant facts (`hawl_calendar`, `zakat_rate`) all read it. The assistant prompt, fallback
+    text and validator accept 2.577% and cite `gregorian_hawl` for a Gregorian hawl. The calendar is part of the
+    history cache key. `docs/zakat.md` documents the option.
+  - Tests: new `test/models/zakat/hawl_calendar_test.rb` (default and fallback, Gregorian anniversary on the same
+    date at 257.70 on 10,000, Hijri about eleven days earlier at 250, invalid value not saved) and a controller test
+    for switching from the page. `PARALLEL_WORKERS=1 bin/rails test` over the Zakat controller and model tests,
+    the Zakat assistant, portfolios, chats and messages: 160 runs, 2583 assertions, 0 failures, 0 errors.
+    `bin/rubocop` (40 files): no offenses. `erb_lint` (3 views): clean.

@@ -29,6 +29,7 @@ assistant all cite from it, never from generated text.
 | --- | --- | --- |
 | Nisab | 85 g × the 24K price per gram on the date. The ruling refers to the local price; by default Sure uses the international spot price (see [Gold price](#gold-price)), and a dated local 24K price the family enters replaces it for that day. The only threshold; a silver nisab is never used. At or above means `net >= nisab`. | `nisab` (Dar al-Ifta, PDF p. 4) |
 | Hawl and rate | Starts at the nisab, assessed on the Hijri anniversary. A dip below the nisab does not reset it while eligible wealth remains; total depletion does. Below the nisab on the anniversary, nothing is due and a new hawl starts at the next crossing. 2.5% of the whole net amount. | `hawl` (p. 66), `hawl_explained` |
+| Gregorian hawl | Optional, chosen on the Zakat page and kept in the user's preferences (`zakat_hawl_calendar`). The anniversary falls on the same Gregorian date a year on, the rate is 2.577% (2.5 × 365 ÷ 354), and "the coming year" for deducting debts is a Gregorian year. Hijri at 2.5% stays the default. | `gregorian_hawl` (Egyptian Dar al-Ifta fatwa 19862; AAOIFI Shari'ah Standard 35) |
 | Cash, gold, silver | Counted at their value on the date, other currencies at that date's rate. | `personal_assets` (p. 174) |
 | Trade goods | Counted at market value; the intention at purchase decides. | `trade_intent` (p. 78) |
 | Property | For resale: market value. Rental only: principal left out, rent counted once it is cash on the anniversary. | `real_estate` (p. 109), `buy_to_let` |

@@ -10,7 +10,7 @@
 #
 # Changing what the calculator does means raising policy_version, so stored
 # anniversary results keep the version they were computed under.
-policy_version: faraz-adam-2026-12
+policy_version: faraz-adam-2026-12b
 
 entries:
   - id: nisab
@@ -72,6 +72,26 @@ entries:
     summary:
       en: Explains how the Zakat year and the 2.5% rate are applied. Its silver threshold is not used here.
       ar: يشرح طريقة تطبيق سنة الزكاة ونسبة 2.5%. ولا يُستعمل حد الفضة الوارد فيه.
+
+  - id: gregorian_hawl
+    kind: ruling
+    rules: [gregorian_hawl]
+    authority:
+      en: Egyptian Dar al-Ifta
+      ar: دار الإفتاء المصرية
+    title:
+      en: Paying Zakat by the solar (Gregorian) year, fatwa 19862
+      ar: حكم إخراج الزكاة بناء على الحول الشمسي (السنة الميلادية)، الفتوى 19862
+    url: https://www.dar-alifta.org/ar/fatwa/details/19862
+    locator:
+      en: fatwa 19862
+      ar: الفتوى رقم 19862
+    aliases:
+      en: [gregorian, solar year, calendar year, 2.577, miladi]
+      ar: [ميلادي, الميلادي, شمسي, الشمسية, السنة الميلادية, 2.577]
+    summary:
+      en: The hawl is lunar by default. Someone who keeps their accounts by the Gregorian year may assess Zakat on it instead, raising the rate to 2.577% (2.5 × 365 ÷ 354) for the eleven extra days. AAOIFI Shari'ah Standard 35 sets the same rate.
+      ar: الأصل أن الحول قمري. ومن ضبط حساباته بالسنة الميلادية جاز له إخراج الزكاة عليها مع رفع النسبة إلى 2.577% (2.5 × 365 ÷ 354) مقابل الأيام الأحد عشر الزائدة. وبالنسبة نفسها أخذ معيار هيئة المحاسبة والمراجعة (AAOIFI) الشرعي رقم 35.
 
   - id: personal_assets
     kind: ruling

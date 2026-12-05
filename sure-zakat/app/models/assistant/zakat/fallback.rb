@@ -56,9 +56,9 @@ class Assistant::Zakat::Fallback
     def status_segment(facts)
       key = facts[:complete] || facts[:status] == "due" ? facts[:status] : "insufficient_data"
       {
-        "text" => t("status.#{key}", zakat: ph(facts[:zakat]), net: ph(facts[:net_wealth]), nisab: ph(facts[:nisab]),
+        "text" => t("status.#{key}", rate: facts[:zakat_rate] || Zakat::HawlCalendar.for(nil).percent, zakat: ph(facts[:zakat]), net: ph(facts[:net_wealth]), nisab: ph(facts[:nisab]),
                                       date: ph(facts[:due_anniversary_on] || facts[:assessment_date]), next: ph(facts[:next_anniversary_on])),
-        "source_ids" => %w[hawl nisab]
+        "source_ids" => %w[hawl nisab] + (facts[:hawl_calendar] == "gregorian" ? %w[gregorian_hawl] : [])
       }
     end
 

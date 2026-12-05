@@ -1,0 +1,24 @@
+<%# locals: (report:) %>
+<% calendar = report.calendar %>
+<% source = Zakat::Knowledge.find("gregorian_hawl") %>
+
+<%= render DS::Card.new(class: "gap-3", data: { testid: "zakat-hawl-calendar" }) do %>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 class="text-lg font-medium text-primary"><%= t("zakat.show.calendar.title") %></h2>
+    <%= render DS::SegmentedControl.new(aria_label: t("zakat.show.calendar.label")) do |control| %>
+      <% Zakat::HawlCalendar::NAMES.each do |name| %>
+        <% control.with_segment(t("zakat.show.calendar.#{name}"),
+                                active: calendar.name == name,
+                                href: zakat_hawl_calendar_path(calendar: name),
+                                data: { turbo_method: :patch, testid: "zakat-calendar-#{name}" }) %>
+      <% end %>
+    <% end %>
+  </div>
+  <p class="text-base text-secondary">
+    <%= t("zakat.show.calendar.#{calendar.name}_note") %>
+    <% if calendar.gregorian? && source&.url %>
+      <%= t("zakat.show.calendar.source") %>
+      <%= link_to source.citation_in(I18n.locale), source.url, target: "_blank", rel: "noopener noreferrer", class: "text-link underline" %>
+    <% end %>
+  </p>
+<% end %>

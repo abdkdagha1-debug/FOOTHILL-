@@ -111,6 +111,25 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes listed, "Undecided shares"
   end
 
+  test "the hawl calendar can be switched to the Gregorian year from the Zakat page" do
+    get zakat_url
+    assert_select "[data-testid='zakat-hawl-calendar'] a[aria-current='true']", text: "Hijri year · 2.5%"
+
+    patch zakat_hawl_calendar_url(calendar: "gregorian")
+    assert_redirected_to zakat_path
+    assert_equal "gregorian", @user.reload.zakat_hawl_calendar.name
+
+    follow_redirect!
+    assert_select "[data-testid='zakat-hawl-calendar'] a[aria-current='true']", text: "Gregorian year · 2.577%"
+    assert_select "[data-testid='zakat-hawl-calendar'] a[href='#{Zakat::Knowledge.find("gregorian_hawl").url}']"
+
+    get breakdown_zakat_url
+    assert_includes response.body, %(Zakat (<bdi dir="ltr">2.577%</bdi>))
+
+    patch zakat_hawl_calendar_url(calendar: "julian")
+    assert_equal "gregorian", @user.reload.zakat_hawl_calendar.name
+  end
+
   test "a due Zakat sits beside the wealth and nisab of its own anniversary" do
     balances!(@cash, Date.current => 50_000)
     report = zakat_report

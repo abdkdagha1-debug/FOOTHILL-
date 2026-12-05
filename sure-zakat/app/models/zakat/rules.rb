@@ -18,7 +18,8 @@ class Zakat::Rules
   DEDUCTION_CATEGORIES = %w[credit_cards loans other_liabilities].freeze
   CHART_CATEGORIES = (ASSET_CATEGORIES + DEDUCTION_CATEGORIES).freeze
 
-  ZAKAT_RATE = BigDecimal("0.025")
+  # The rate for a Hijri hawl; the user's calendar decides the rate applied.
+  ZAKAT_RATE = Zakat::HawlCalendar::RATES.fetch("hijri")
   # Share of a long-term equity holding counted when the companies' zakatable
   # assets are unknown. An estimate, so the item says so.
   LONG_TERM_EQUITY_PROXY = BigDecimal("0.25")
@@ -28,10 +29,11 @@ class Zakat::Rules
   CRYPTO_ALWAYS_COUNTED = %w[BTC USDT USDC PAXG].freeze
   CRYPTO_BY_INTENT = %w[ETH SOL].freeze
 
-  attr_reader :ledger
+  attr_reader :ledger, :calendar
 
-  def initialize(ledger)
+  def initialize(ledger, calendar: Zakat::HawlCalendar.for(nil))
     @ledger = ledger
+    @calendar = calendar
     @intents = Zakat::HoldingIntent.where(account_id: ledger.account_ids).chronological.group_by(&:account_id)
   end
 
@@ -49,9 +51,9 @@ class Zakat::Rules
     Array(@intents[account.id])
   end
 
-  # Last day of the lunar year that starts after `date`.
-  def lunar_year_end(date)
-    Zakat::HijriDate.from_date(date).next_year.to_date
+  # Last day of the hawl year (Hijri or Gregorian) that starts after `date`.
+  def year_end(date)
+    calendar.year_after(date)
   end
 
   private
@@ -174,7 +176,7 @@ class Zakat::Rules
       build(account, date, category, :deducted, balance, converted, counted, reason, rule)
     end
 
-    # Only what falls due within the coming lunar year is deducted: payments
+    # Only what falls due within the coming hawl year is deducted: payments
     # already overdue plus the principal of scheduled instalments up to the
     # next anniversary of this date. The rest of the principal is not.
     def loan_item(account, date, balance)
@@ -185,7 +187,7 @@ class Zakat::Rules
       end
 
       schedule = loan_schedule(account)
-      window_end = lunar_year_end(date)
+      window_end = year_end(date)
       paid_by_date = schedule.last_index_on(date)
       upcoming = schedule.principal_through(schedule.last_index_on(window_end)) - schedule.principal_through(paid_by_date)
       scheduled_balance = paid_by_date ? schedule.payments[paid_by_date].ending_balance.amount : loan.original_balance.amount
@@ -228,7 +230,7 @@ class Zakat::Rules
         return build(account, date, "other_liabilities", :missing_data, balance, converted, 0, "installment_missing", "installments")
       end
 
-      months = months_until(date, lunar_year_end(date))
+      months = months_until(date, year_end(date))
       liability_item(account, date, balance, "other_liabilities", installment * months, "liability_installments", "installments")
     end
 

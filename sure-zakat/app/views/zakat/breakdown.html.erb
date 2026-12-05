@@ -1,6 +1,6 @@
 <% currency = @report.currency %>
 <% nisab = @report.nisab_details_on(@date) %>
-<% zakat = @day&.at_or_above_nisab? ? (@day.net * Zakat::Rules::ZAKAT_RATE).round(2) : nil %>
+<% zakat = @day&.at_or_above_nisab? ? (@day.net * @report.zakat_rate).round(2) : nil %>
 <% split = zakat ? @report.payment_split(@date, zakat, items: @items) : nil %>
 <% asset_sections = @breakdown.asset_sections %>
 <% deduction_sections = @breakdown.deduction_sections %>
@@ -28,7 +28,7 @@
 <div class="space-y-6 pb-6 lg:pb-12" dir="<%= zakat_direction %>">
   <%= render DS::Card.new(class: "gap-6") do %>
     <div class="space-y-1">
-      <p class="text-base text-secondary"><%= t(".two_and_half_percent") %></p>
+      <p class="text-base text-secondary"><%= t(".zakat_at_rate_html", rate: zakat_ltr(@report.calendar.percent)) %></p>
       <p class="text-4xl font-medium text-primary privacy-sensitive">
         <%= zakat ? zakat_money(zakat, currency) : zakat_money(0, currency) %>
       </p>

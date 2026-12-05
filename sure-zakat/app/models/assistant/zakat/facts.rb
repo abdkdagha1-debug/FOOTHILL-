@@ -22,7 +22,7 @@ class Assistant::Zakat::Facts
     return report.headline_zakat if date == report.assessment_date
     return nil unless day&.known? && day.at_or_above_nisab?
 
-    (day.net * Zakat::Rules::ZAKAT_RATE).round(2)
+    (day.net * report.zakat_rate).round(2)
   end
 
   def status
@@ -37,6 +37,8 @@ class Assistant::Zakat::Facts
       policy_version: report.policy_version,
       assessment_date: book.date(date),
       status: status,
+      hawl_calendar: report.calendar.name,
+      zakat_rate: report.calendar.percent,
       complete: day&.known? || false,
       missing_categories: day&.missing_categories || [],
       needs_review: items.any?(&:needs_review?),

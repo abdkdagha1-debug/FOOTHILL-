@@ -4,8 +4,8 @@
 class Assistant::Zakat::Validator
   MAX_SEGMENTS = 8
   MAX_SEGMENT_LENGTH = 900
-  # Figures the approved entries themselves state (2.5%, 85 g, 24K, 25%, 12 months).
-  ALLOWED_NUMBERS = %w[2.5 2,5 85 24 25 12].freeze
+  # Figures the approved entries themselves state (2.5%, 2.577%, 85 g, 24K, 25%, 12 months).
+  ALLOWED_NUMBERS = %w[2.5 2,5 2.577 2,577 85 24 25 12].freeze
   ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹".freeze
 
   attr_reader :errors

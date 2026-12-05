@@ -23,4 +23,15 @@ module User::Zakatable
   def zakat_profile_or_default
     zakat_profile || build_zakat_profile
   end
+
+  def zakat_hawl_calendar
+    Zakat::HawlCalendar.for(preferences&.dig("zakat_hawl_calendar"))
+  end
+
+  def update_zakat_hawl_calendar(name)
+    return false unless Zakat::HawlCalendar::NAMES.include?(name.to_s)
+
+    with_locked_preferences { |prefs| prefs["zakat_hawl_calendar"] = name.to_s }
+    true
+  end
 end
