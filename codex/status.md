@@ -168,3 +168,19 @@ caption to "spot price by default; a local price you enter takes precedence".
     other_assets, investments, cryptos, properties and the nav and user-menu system tests: 267 runs,
     3102 assertions, 0 failures. `rubocop` (9 files): no offenses. `erb_lint` (4 views): clean.
     `brakeman`: 0 warnings.
+
+## Owner request: speed (no task number)
+
+- `done` in 1651443. The owner asked for speed improvements while Codex was offline.
+  - Profiled with stackprof on the demo family (history from 2011-02-12, 5,776 days, 31 accounts, 498 transfers):
+    49% in `Calculator#in_transit_on` (every transfer on every day), 11% in `Rules#loan_item` (schedule scan per day).
+  - `in_transit_on` now precomputes once the transfers whose legs fall on different days, with dates and
+    signed amount. `loan_item` uses a per-loan `LoanSchedule` (sorted payments, running principal totals,
+    binary search).
+  - Equivalence: a runner script recomputed the whole history with the old method bodies patched back in.
+    5,776 days compared, 0 differing; anniversaries, events and the open hawl were identical. Latest
+    anniversary: 2026-03-17, due 2,998.11.
+  - Timing: full calculation 5.54 s → 2.41 s. `/zakat` ~7.0 s → ~2.0 s and `/zakat/breakdown` ~6.5 s → ~2.1 s
+    (dev log, warm).
+  - Tests: every Zakat test file plus `portfolios_controller_test.rb`: 120 runs, 2419 assertions, 0 failures.
+    `rubocop` on both files: no offenses.
