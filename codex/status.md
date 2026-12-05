@@ -254,3 +254,29 @@ caption to "spot price by default; a local price you enter takes precedence".
     for switching from the page. `PARALLEL_WORKERS=1 bin/rails test` over the Zakat controller and model tests,
     the Zakat assistant, portfolios, chats and messages: 160 runs, 2583 assertions, 0 failures, 0 errors.
     `bin/rubocop` (40 files): no offenses. `erb_lint` (3 views): clean.
+
+## T7: Reconcile stored anniversaries after changing the hawl calendar
+
+- `done` in this commit. Cause: `Zakat::Report#record_anniversaries!` only superseded a `current` row when a newly
+  calculated anniversary had the same date, so rows on dates the new calculation no longer reaches (the other
+  calendar's dates, or a hawl moved by changed records) stayed `current`.
+  - Fix: inside the existing transaction, every locked `current` row whose date is absent from the new calculation
+    is marked `superseded_at` (kept as an audit record, never deleted). The same-date replacement, the
+    `same_result?` idempotence check and user scoping are unchanged. The transaction now also takes
+    `SELECT … FOR UPDATE` on the user's row, so two recordings for one user run one after the other even when
+    there is no current row to lock yet (the partial unique index stays as the backstop). No migration.
+  - Calendar switch: no extra job. `PATCH /zakat/hawl_calendar` redirects to `/zakat`, whose `show` already queues
+    `Zakat::RecordAnniversariesJob` for the user; the controller test now asserts that job is enqueued on the
+    page the switch lands on.
+  - Regression tests in `test/models/zakat/hawl_calendar_test.rb`: (1) record Hijri → switch to Gregorian → record
+    → record again (no new rows) → switch back to Hijri → record; after each recording the `current` dates and
+    amounts equal the selected calendar's calculated anniversaries, and the previous calendar's rows are superseded
+    (3 Hijri + 2 Gregorian superseded at the end); (2) zeroing the balances supersedes all recorded anniversaries.
+    Before the fix both failed 2/2 (Gregorian `current` still held 2024-12-21, 2025-12-10 and 2026-11-30, as in P7).
+    After the fix: `PARALLEL_WORKERS=1 bin/rails test test/models/zakat/hawl_calendar_test.rb
+    test/models/zakat/calculator_test.rb test/models/zakat/policy_test.rb test/controllers/zakat_controller_test.rb`:
+    53 runs, 301 assertions, 0 failures. `ANTHROPIC_API_KEY=dummy-test-token PARALLEL_WORKERS=1 bin/rails test
+    test/models/zakat test/controllers/zakat_controller_test.rb test/models/assistant test/models/assistant_test.rb
+    test/models/assistant_message_test.rb test/controllers/chats_controller_test.rb
+    test/controllers/messages_controller_test.rb test/controllers/portfolios_controller_test.rb`: 861 runs, 6038
+    assertions, 0 failures, 0 errors. `bin/rubocop`: 3805 files, no offenses.

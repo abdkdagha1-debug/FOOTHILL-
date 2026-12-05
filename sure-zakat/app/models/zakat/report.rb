@@ -188,9 +188,17 @@ class Zakat::Report
   def record_anniversaries!
     computed_at = Time.current
     Zakat::Anniversary.transaction do
+      # Locking the user serialises recordings even when there is no current
+      # row to lock yet.
+      User.where(id: user.id).lock.pick(:id)
       current = user.zakat_anniversaries.current.lock.index_by(&:anniversary_on)
+      results = calculator.anniversaries
 
-      calculator.anniversaries.each do |result|
+      # A date the calculation no longer reaches (another hawl calendar, or
+      # records that moved the hawl) stays only as a superseded record.
+      current.except(*results.map(&:anniversary_on)).each_value { |row| row.update!(superseded_at: computed_at) }
+
+      results.each do |result|
         attributes = {
           hawl_started_on: result.hawl_started_on, status: result.status,
           net_wealth: result.net, nisab: result.nisab, zakat_due: result.zakat_due,

@@ -119,7 +119,8 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to zakat_path
     assert_equal "gregorian", @user.reload.zakat_hawl_calendar.name
 
-    follow_redirect!
+    # The Zakat page it lands on records the anniversaries again in the new calendar.
+    assert_enqueued_with(job: Zakat::RecordAnniversariesJob, args: [ @user ]) { follow_redirect! }
     assert_select "[data-testid='zakat-hawl-calendar'] a[aria-current='true']", text: "Gregorian year · 2.577%"
     assert_select "[data-testid='zakat-hawl-calendar'] a[href='#{Zakat::Knowledge.find("gregorian_hawl").url}']"
 

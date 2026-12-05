@@ -38,8 +38,49 @@ class Zakat::HawlCalendarTest < ActiveSupport::TestCase
     assert_equal BigDecimal("250"), first.zakat_due
   end
 
+  test "switching the hawl calendar supersedes the other calendar's anniversaries and keeps them for audit" do
+    zakat_report.record_anniversaries!
+    hijri = assert_current_anniversaries_match_calculation
+
+    assert @user.update_zakat_hawl_calendar("gregorian")
+    zakat_report.record_anniversaries!
+    gregorian = assert_current_anniversaries_match_calculation
+    assert_equal [ START.next_year, START.next_year(2) ], gregorian.map(&:anniversary_on)
+    assert hijri.all? { |row| row.reload.superseded_at }, "Hijri rows are kept as superseded records"
+
+    assert_no_difference "Zakat::Anniversary.count" do
+      zakat_report.record_anniversaries!
+    end
+
+    assert @user.update_zakat_hawl_calendar("hijri")
+    zakat_report.record_anniversaries!
+    assert_equal hijri.map(&:anniversary_on), assert_current_anniversaries_match_calculation.map(&:anniversary_on)
+    assert gregorian.all? { |row| row.reload.superseded_at }, "Gregorian rows are kept as superseded records"
+    assert_equal hijri.size + gregorian.size, @user.zakat_anniversaries.superseded.count
+  end
+
+  test "an anniversary the records no longer reach is superseded" do
+    zakat_report.record_anniversaries!
+    recorded = assert_current_anniversaries_match_calculation
+    assert recorded.any?
+
+    @cash.balances.update_all(start_cash_balance: 0)
+    zakat_report.record_anniversaries!
+
+    assert_empty assert_current_anniversaries_match_calculation
+    assert recorded.all? { |row| row.reload.superseded_at }
+  end
+
   test "an unknown calendar is not saved" do
     assert_not @user.update_zakat_hawl_calendar("julian")
     assert_nil @user.reload.preferences&.dig("zakat_hawl_calendar")
   end
+
+  private
+    def assert_current_anniversaries_match_calculation
+      expected = zakat_report.calculator.anniversaries.map { |result| [ result.anniversary_on, result.zakat_due&.to_d ] }
+      current = @user.zakat_anniversaries.current.chronological.to_a
+      assert_equal expected, current.map { |row| [ row.anniversary_on, row.zakat_due&.to_d ] }
+      current
+    end
 end
