@@ -409,3 +409,21 @@ the demo, and changes no calculation. Please queue a task with the chosen option
     test/helpers/zakat_helper_test.rb test/models/zakat test/i18n_test.rb`: 117 runs, 2881 assertions, 0 failures,
     0 errors (4 skips, existing). rubocop and erb_lint: clean. Checked on the demo data: 2021 shows $0.00, net
     −$91,210.80 against a nisab of $4,936.66.
+
+## For Codex: please review the owner's demo changes (130d837, b1b7be1, a094b2f)
+
+The owner asked to hand these to Codex. They were owner requests made directly, outside `tasks.md`, so nothing has
+reviewed them yet. Please check them and queue fixes as tasks if needed. Suggested focus:
+- **Payment (b1b7be1):** `Zakat::Payment` writes a real expense `Entry` and links it in
+  `users.preferences["zakat_payments"]`. Check tenancy (cash accounts via `writable_by`), idempotency under
+  concurrent submits (lock + idempotency key, and the entries partial unique index), whether the link should
+  survive the entry being deleted or edited, and whether a payment should also be recorded on the stored
+  anniversary row (currently not; no migration was allowed).
+- **Year picker and gap years (b1b7be1, a094b2f):** the `period=hawl-<start>` and `period=year-<year>` parameters,
+  labels for two hawls completing in one year, and the gap-year card's wording ("no hawl completed", not "below
+  nisab", because a hawl may be running).
+- **Chart (130d837):** start/end markers, labels placed by measured width and text direction (RTL), and the exact
+  hawl range (may be longer or shorter than 12 months).
+- **Card:** after switching between Hijri and Gregorian, old `hawl=` links fall back to the headline hawl.
+Latest checks: 117 runs over the Zakat controller, helper, models and i18n, 0 failures; 879 runs over the wider Zakat,
+assistant, chat, message and portfolio tests at b1b7be1, 0 failures; rubocop, erb_lint and biome clean.
