@@ -6,18 +6,42 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
 
   setup do
     zakat_setup(start_on: Date.new(2024, 1, 1))
-    @user.update!(preferences: (@user.preferences || {}).merge("preview_features_enabled" => true))
+    # Zakat is a regular feature: every test runs as a user without preview features.
+    @user.update!(preferences: (@user.preferences || {}).merge("preview_features_enabled" => false))
     @cash = zakat_account(Depository, name: "Cash")
     balances!(@cash, Date.new(2024, 1, 1) => 10_000)
     sign_in @user
   end
 
-  test "redirects users without preview access" do
-    @user.update!(preferences: @user.preferences.merge("preview_features_enabled" => false))
+  test "a signed-out visitor is sent to sign in" do
+    reset!
 
     get zakat_url
+    assert_redirected_to new_session_path
 
-    assert_redirected_to root_path
+    get breakdown_zakat_url
+    assert_redirected_to new_session_path
+  end
+
+  test "a regular user finds Zakat on desktop and on the phone, and can open its pages and forms" do
+    get root_url
+
+    assert_select "ul li a[href='#{zakat_path}']", minimum: 1
+    assert_select "nav[data-viewport-target=bottomNav] a[href='#{zakat_path}']", count: 0
+    assert_select "[data-testid='mobile-zakat-link'][href='#{zakat_path}']", count: 1
+
+    [ zakat_path, breakdown_zakat_path, new_zakat_gold_price_path, edit_zakat_profile_path, new_zakat_receivable_path ].each do |path|
+      get path
+      assert_response :success, path
+    end
+
+    investment = zakat_account(Investment, name: "Brokerage")
+    get edit_investment_path(investment)
+    assert_select "[data-testid='zakat-holding-intent']"
+
+    loan = zakat_account(OtherAsset, name: "Loan to Sami", subtype: "receivable")
+    get edit_other_asset_path(loan)
+    assert_select "select[name='account[accountable_attributes][zakat_debt_status]']"
   end
 
   test "shows the result, the hawl and the timeline" do

@@ -72,7 +72,7 @@ class ChatsController < ApplicationController
     # A Zakat chat is about one of the user's own assessment dates; anything
     # that is not a past or present date opens an ordinary chat.
     def zakat_date_param(value)
-      return nil if value.blank? || !Current.user.preview_features_enabled?
+      return nil if value.blank?
 
       date = Date.iso8601(value.to_s)
       date <= Date.current ? date : nil

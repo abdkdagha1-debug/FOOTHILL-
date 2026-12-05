@@ -1,7 +1,6 @@
 class ZakatController < ApplicationController
   include ZakatLocalizable
 
-  before_action :require_preview_features!
   before_action :set_report
 
   def show

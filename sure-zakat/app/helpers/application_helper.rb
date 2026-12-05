@@ -176,19 +176,18 @@ module ApplicationHelper
     )
   end
 
-  # The signed-in user's Zakat assessment. Preview-gated and desktop-only for
-  # the same reason as the Portfolio entry: the bottom bar is full.
+  # The signed-in user's Zakat assessment. Left out of the mobile bottom bar,
+  # which is full, like the Portfolio entry; phones reach it from the account
+  # menu in the top bar instead.
   def zakat_nav_item
-    preview_gated_nav_item(
-      {
-        name: t("layouts.application.nav.zakat"),
-        path: zakat_path,
-        icon: "hand-coins",
-        icon_custom: false,
-        active: page_active?(zakat_path),
-        desktop_only: true
-      }
-    )
+    {
+      name: t("layouts.application.nav.zakat"),
+      path: zakat_path,
+      icon: "hand-coins",
+      icon_custom: false,
+      active: page_active?(zakat_path),
+      desktop_only: true
+    }
   end
 
   # Wrapper around I18n.l to support custom date formats

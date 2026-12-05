@@ -5,14 +5,12 @@
     <%= asset_form.select :subtype,
           OtherAsset.subtype_options_for_select,
           { label: t("other_assets.form.subtype"), include_blank: t("other_assets.form.none") } %>
-    <% if preview_features_enabled? %>
-      <%= asset_form.text_field :borrower_name, label: t("other_assets.form.borrower_name"), maxlength: 120 %>
-      <%= asset_form.select :zakat_debt_status,
-            OtherAsset::ZAKAT_DEBT_STATUSES.map { |status| [ t("other_assets.form.debt_statuses.#{status}"), status ] },
-            { label: t("other_assets.form.debt_status"), include_blank: t("other_assets.form.not_set") } %>
-      <%= asset_form.select :zakat_payment_choice,
-            OtherAsset::ZAKAT_PAYMENT_CHOICES.map { |choice| [ t("other_assets.form.payment_choices.#{choice}"), choice ] },
-            { label: t("other_assets.form.payment_choice"), include_blank: t("other_assets.form.not_set") } %>
-    <% end %>
+    <%= asset_form.text_field :borrower_name, label: t("other_assets.form.borrower_name"), maxlength: 120 %>
+    <%= asset_form.select :zakat_debt_status,
+          OtherAsset::ZAKAT_DEBT_STATUSES.map { |status| [ t("other_assets.form.debt_statuses.#{status}"), status ] },
+          { label: t("other_assets.form.debt_status"), include_blank: t("other_assets.form.not_set") } %>
+    <%= asset_form.select :zakat_payment_choice,
+          OtherAsset::ZAKAT_PAYMENT_CHOICES.map { |choice| [ t("other_assets.form.payment_choices.#{choice}"), choice ] },
+          { label: t("other_assets.form.payment_choice"), include_blank: t("other_assets.form.not_set") } %>
   <% end %>
 <% end %>

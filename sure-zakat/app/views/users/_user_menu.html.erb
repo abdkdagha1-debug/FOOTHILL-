@@ -1,4 +1,4 @@
-<%# locals: (user:, placement: "right-start", offset: 16, intro_mode: false) %>
+<%# locals: (user:, placement: "right-start", offset: 16, intro_mode: false, mobile: false) %>
 
 <% intro_mode = local_assigns.fetch(:intro_mode, false) %>
 
@@ -55,6 +55,10 @@
         icon: "settings",
         href: intro_mode ? settings_profile_path : accounts_path(return_to: request.fullpath)
       ) %>
+      <%# Phones have no room for Zakat in the bottom bar, so it lives here. %>
+      <% if mobile && !intro_mode %>
+        <%= render DS::MenuItem.new(variant: "link", roving: false, text: t("layouts.application.nav.zakat"), icon: "hand-coins", href: zakat_path, data: { testid: "mobile-zakat-link" }) %>
+      <% end %>
       <%= render DS::MenuItem.new(variant: "link", roving: false, text: t(".changelog"), icon: "box", href: changelog_path) %>
 
       <% if self_hosted? && !intro_mode %>

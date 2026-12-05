@@ -1,8 +1,6 @@
 class Zakat::BaseController < ApplicationController
   include ZakatLocalizable
 
-  before_action :require_preview_features!
-
   private
     # The forms submit from a modal; a stream redirect reloads the whole Zakat
     # page so the result reflects the change.
