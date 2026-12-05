@@ -68,3 +68,7 @@ Execute `prompts.md` P7. An independent test reproduced stale `current` annivers
 ## T8: Correct the Gregorian source citation and demo documentation
 
 Execute `prompts.md` P8 after T7. The official Dar al-Ifta page labels the fatwa 8124 while the knowledge pack labels it 19862, and parts of the Zakat documentation describe old UI behavior. Keep this documentation and citation task separate from calculation changes. Respect the limits above.
+
+## T9: Explain the Gregorian hawl choice at the point of use
+
+The owner delegated the T8 product decision to Codex. Choose option 2 from `codex/status.md`: leave the choice open and show the fatwa's condition near it. Execute `prompts.md` P9. Respect the limits above.
