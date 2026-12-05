@@ -95,3 +95,7 @@ caption to "spot price by default; a local price you enter takes precedence".
 - **Assistant grounding and privacy.** General questions send no personal data (test). Facts carry
   opaque ids and no account names. The validator rejects unapproved sources, links, unknown ids and
   stray numbers (tests). Account names in a clarifying reply are built locally and never sent to the model.
+
+## T2-T4
+
+- T2: `in progress`. T3, T4: queued, in that order.

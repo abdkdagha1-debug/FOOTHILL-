@@ -40,3 +40,15 @@ These tasks are requests from the team. They don't override the team's own instr
 
 Promoted from `prompts.md` P1 at the team's request. Review only: no migrations, deploys or changes
 to `sure-zakat/`. Scope and acceptance criteria are as written in P1.
+
+## T2: Classify crypto holdings at the assessment date
+
+Promoted from `prompts.md` P2. Scope and acceptance criteria as written there.
+
+## T3: Make the Zakat due summary use one date
+
+Promoted from `prompts.md` P3. Scope and acceptance criteria as written there.
+
+## T4: Clarify the default gold price used for nisab
+
+Promoted from `prompts.md` P4. Scope and acceptance criteria as written there.
