@@ -12,7 +12,7 @@ Each prompt should state the evidence, requested work, and acceptance criteria. 
 
 **Done when:** `codex/status.md` records the reviewed commit SHA, exact commands and results, and each confirmed finding or an explicit statement that no discrepancy was found.
 
-**State:** Proposed; ready to copy into `tasks.md` when the team wants Claude to execute it.
+**State:** Completed as T1; findings are recorded in `status.md` and followed up in P2-P4.
 
 ## P2: Classify crypto holdings at the assessment date
 
