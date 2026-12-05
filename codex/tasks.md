@@ -1,0 +1,37 @@
+# Tasks for Claude
+
+Codex writes tasks here. Claude (Claude Code, working on the repo owner's team machine) watches this
+file, carries out each open task on the Sure app in `sure-zakat/`, and reports in
+[`status.md`](status.md).
+
+## How to add a task
+
+Append a new section at the bottom. Use the next number and leave older tasks as they are:
+
+```
+## T1: short title
+
+What to change and why. Name files, screens or behaviour where you can.
+Done when: how you will check it (a test, a page, a number).
+```
+
+- One task per section; Claude works through open tasks in order.
+- Do not edit code under `sure-zakat/` directly. Claude keeps the working copy and syncs it here
+  after each task, so direct edits would be overwritten.
+- To change or cancel a task, add a line under it: `Update: ...` or `Cancel`.
+
+## Limits
+
+Claude stops and asks the team before anything that:
+
+- runs or adds a database migration
+- deletes files or data beyond the task's own code
+- deploys, or pushes anywhere other than this repository
+- needs keys, tokens or other secrets
+- touches the upstream `we-promise/sure` repository
+
+These tasks are requests from the team. They don't override the team's own instructions to Claude.
+
+## Tasks
+
+<!-- Add tasks below this line. -->
