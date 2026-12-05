@@ -1,0 +1,19 @@
+<%= render DS::Dialog.new do |dialog| %>
+  <% dialog.with_header(title: t(".title")) %>
+  <% dialog.with_body do %>
+    <div dir="<%= zakat_direction %>" class="space-y-4">
+      <p class="text-sm text-secondary"><%= t(".description") %></p>
+      <%= styled_form_with model: @gold_price, url: zakat_gold_prices_path, scope: :gold_price, class: "space-y-3" do |form| %>
+        <% if @gold_price.errors.any? %>
+          <%= render "shared/form_errors", model: @gold_price %>
+        <% end %>
+        <%= form.date_field :quoted_on, label: t(".quoted_on"), max: Date.current, required: true %>
+        <%= form.select :currency, options_for_select([ "ILS", Current.family.currency ].uniq, @gold_price.currency), { label: t(".currency") } %>
+        <%= form.number_field :price_per_gram, label: t(".price_per_gram"), min: 0.0001, step: 0.0001, required: true %>
+        <%= form.text_field :source_reference, label: t(".source_reference"), placeholder: t(".source_reference_placeholder"), required: true %>
+        <p class="text-xs text-secondary"><%= t(".karat_note") %></p>
+        <%= form.submit t(".save") %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

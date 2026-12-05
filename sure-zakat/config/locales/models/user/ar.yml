@@ -1,0 +1,16 @@
+---
+ar:
+  activerecord:
+    attributes:
+      user:
+        email: البريد الإلكتروني
+        family: "%{moniker}"
+        family_id: "%{moniker}"
+        first_name: الاسم الأول
+        last_name: اسم العائلة
+        password: كلمة المرور
+        password_challenge: كلمة المرور الحالية
+        password_confirmation: تأكيد كلمة المرور
+    errors:
+      messages:
+        required: يجب أن يكون %{attribute} موجودًا

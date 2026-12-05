@@ -1,0 +1,193 @@
+require "test_helper"
+require Rails.root.join("test/support/zakat_test_helper").to_s
+
+class ZakatControllerTest < ActionDispatch::IntegrationTest
+  include ZakatTestHelper
+
+  setup do
+    zakat_setup(start_on: Date.new(2024, 1, 1))
+    @user.update!(preferences: (@user.preferences || {}).merge("preview_features_enabled" => true))
+    @cash = zakat_account(Depository, name: "Cash")
+    balances!(@cash, Date.new(2024, 1, 1) => 10_000)
+    sign_in @user
+  end
+
+  test "redirects users without preview access" do
+    @user.update!(preferences: @user.preferences.merge("preview_features_enabled" => false))
+
+    get zakat_url
+
+    assert_redirected_to root_path
+  end
+
+  test "shows the result, the hawl and the timeline" do
+    get zakat_url
+
+    assert_response :success
+    assert_select "h1", "Zakat"
+    assert_includes response.body, "Zakat due"
+    assert_select "[data-controller='zakat-chart']"
+    assert_select "a[href='#{breakdown_zakat_path}'][data-turbo-frame='drawer']"
+  end
+
+  test "shows the Zakat pages in Arabic, right to left, for an Arabic user" do
+    @user.update!(locale: "ar")
+
+    get zakat_url
+
+    assert_response :success
+    assert_select "h1", "الزكاة"
+    assert_select "[dir='rtl']"
+
+    get breakdown_zakat_url
+
+    assert_includes response.body, "كيف انحسب المبلغ؟"
+    assert_includes response.body, "نعتمد المذهب الحنفي في حساب الحول، ونبيّن مصدر كل قاعدة أخرى في تفاصيل الحاسبة"
+  end
+
+  test "the language button switches the Zakat pages to Arabic" do
+    get zakat_url(zakat_locale: "ar")
+
+    assert_select "h1", "الزكاة"
+    assert_select "a[href*='zakat_locale=en']", "English"
+
+    get breakdown_zakat_url
+
+    assert_includes response.body, "كيف انحسب المبلغ؟"
+  end
+
+  test "the breakdown lists each account with its treatment and the rule sources" do
+    get breakdown_zakat_url(date: Date.current)
+
+    assert_response :success
+    assert_includes response.body, "Cash"
+    Zakat::Knowledge.entries.reject { |entry| entry.kind == "supporting" }.filter_map(&:url).each do |url|
+      assert_select "a[href='#{url}']"
+    end
+    assert_includes response.body, Zakat::Knowledge.policy_version
+  end
+
+  test "timeline filters change only what is shown, never the result" do
+    get zakat_url
+    summary = response.body[/Net zakatable wealth.*?Nisab/m]
+    chart = css_select("[data-controller='zakat-chart']").first["data-zakat-chart-data-value"]
+
+    get zakat_url(period: "2025")
+
+    assert_response :success
+    assert_equal summary, response.body[/Net zakatable wealth.*?Nisab/m]
+    assert_not_equal chart, css_select("[data-controller='zakat-chart']").first["data-zakat-chart-data-value"]
+  end
+
+  test "records a lending once even when the form is submitted twice" do
+    params = { zakat_lending: { source_account_id: @cash.id, borrower_name: "Sami", amount: 500,
+                                lent_on: Date.current, idempotency_key: SecureRandom.uuid } }
+
+    assert_difference "Transfer.count", 1 do
+      post zakat_receivables_url, params: params
+      post zakat_receivables_url, params: params
+    end
+    assert_redirected_to zakat_path
+  end
+
+  test "can't record a repayment on another family's loan" do
+    other = families(:dylan_family).accounts.create!(
+      name: "Their loan", owner: users(:family_admin), currency: "USD", balance: 100, status: "active",
+      accountable: OtherAsset.new(subtype: "receivable")
+    )
+
+    get new_zakat_receivable_repayment_url(other)
+
+    assert_response :not_found
+  end
+
+  test "can't lend from another family's account" do
+    assert_no_difference [ "Transfer.count", "Account.count" ] do
+      post zakat_receivables_url, params: { zakat_lending: { source_account_id: accounts(:depository).id, borrower_name: "Sami",
+                                                             amount: 500, lent_on: Date.current, idempotency_key: SecureRandom.uuid } }
+    end
+
+    assert_response :unprocessable_entity
+  end
+
+  test "saves a manual gold price for the family with its source" do
+    post zakat_gold_prices_url, params: { gold_price: { quoted_on: Date.current, currency: "USD", price_per_gram: 120,
+                                                        source_reference: "Local market" } }
+
+    quote = @family.gold_prices.find_by!(quoted_on: Date.current, source: "manual")
+    assert_equal BigDecimal("120"), quote.price_per_gram
+    assert_equal "Local market", quote.source_reference
+  end
+
+  test "saves a known hawl start" do
+    patch zakat_profile_url, params: { zakat_profile: { known_hawl_started_on: "2023-05-01" } }
+
+    assert_equal Date.new(2023, 5, 1), @user.reload.zakat_profile.known_hawl_started_on
+  end
+
+  test "page, breakdown and chat facts show the same amount and policy version" do
+    report = Zakat::Report.new(user: @user)
+    amount = Money.new(report.headline_zakat, report.currency).format
+    book = Assistant::Zakat::AmountBook.new(currency: report.currency)
+    facts = Assistant::Zakat::Facts.new(report: report, date: report.assessment_date, book: book).to_h
+
+    get zakat_url
+    assert_includes response.body, amount
+
+    get breakdown_zakat_url
+    assert_includes response.body, amount
+
+    assert_equal amount, book.value(facts[:zakat]).format
+    assert_equal report.policy_version, facts[:policy_version]
+  end
+
+  test "ask about my Zakat opens a chat about the page's assessment" do
+    User.any_instance.stubs(:ai_enabled?).returns(true)
+    date = Zakat::Report.new(user: @user).assessment_date
+
+    get zakat_url
+    assert_select "a[href='#{new_chat_path(zakat_date: date.iso8601)}']", text: "Ask about my Zakat"
+
+    get new_chat_url(zakat_date: date.iso8601)
+    assert_select "input[name='chat[zakat_date]'][value='#{date.iso8601}']"
+
+    assert_difference "Chat.count", 1 do
+      post chats_url, params: { chat: { content: "Why this amount?", zakat_date: date.iso8601 } }
+    end
+    assert_equal({ "date" => date.iso8601 }, @user.chats.find_by!(title: "Why this amount?").zakat_context)
+  end
+
+  test "a future date opens an ordinary chat" do
+    User.any_instance.stubs(:ai_enabled?).returns(true)
+
+    post chats_url, params: { chat: { content: "Hi", zakat_date: (Date.current + 1.day).iso8601 } }
+
+    assert_nil @user.chats.find_by!(title: "Hi").zakat_context
+  end
+
+  test "the same Zakat question submitted twice is sent once" do
+    User.any_instance.stubs(:ai_enabled?).returns(true)
+    chat = @user.chats.create!(title: "Zakat", zakat_context: { "date" => Date.current.iso8601 })
+
+    assert_difference "UserMessage.count", 1 do
+      post chat_messages_url(chat), params: { message: { content: "How much do I owe?" } }
+      post chat_messages_url(chat), params: { message: { content: "How much do I owe?" } }
+    end
+  end
+
+  test "another user's Zakat chat can't be read, written or retried" do
+    User.any_instance.stubs(:ai_enabled?).returns(true)
+    other = users(:family_admin).chats.create!(title: "Zakat", zakat_context: { "date" => Date.current.iso8601 })
+
+    get chat_url(other)
+    assert_response :not_found
+
+    assert_no_difference "Message.count" do
+      post chat_messages_url(other), params: { message: { content: "Show me their Zakat" } }
+    end
+    assert_response :not_found
+
+    post retry_chat_url(other)
+    assert_response :not_found
+  end
+end

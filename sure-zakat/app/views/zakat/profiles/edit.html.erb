@@ -1,0 +1,15 @@
+<%= render DS::Dialog.new do |dialog| %>
+  <% dialog.with_header(title: t(".title")) %>
+  <% dialog.with_body do %>
+    <div dir="<%= zakat_direction %>" class="space-y-4">
+      <p class="text-sm text-secondary"><%= t(".description") %></p>
+      <%= styled_form_with model: @profile, url: zakat_profile_path, scope: :zakat_profile, method: :patch, class: "space-y-3" do |form| %>
+        <% if @profile.errors.any? %>
+          <%= render "shared/form_errors", model: @profile %>
+        <% end %>
+        <%= form.date_field :known_hawl_started_on, label: t(".known_hawl_started_on"), max: Date.current %>
+        <%= form.submit t(".save") %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

@@ -1,0 +1,185 @@
+# Everything the Zakat page shows for one user on one date, built from a
+# single calculator run over the user's complete history. Display filters
+# select from these results; they never change what is calculated.
+class Zakat::Report
+  STATUS_DUE = :due
+  STATUS_ESTIMATE = :estimate
+  STATUS_BELOW_NISAB = :below_nisab
+  STATUS_INSUFFICIENT = :insufficient_data
+
+  attr_reader :user, :as_of
+
+  delegate :family, to: :user
+  delegate :currency, to: :ledger
+
+  def initialize(user:, as_of: Date.current)
+    @user = user
+    @as_of = as_of
+  end
+
+  def ledger
+    @ledger ||= Zakat::Ledger.new(family: family, accounts: user.zakat_accounts, as_of: as_of)
+  end
+
+  def calculator
+    @calculator ||= Zakat::Calculator.new(
+      ledger: ledger,
+      known_hawl_started_on: user.zakat_profile&.known_hawl_started_on
+    )
+  end
+
+  def accounts?
+    ledger.accounts.any?
+  end
+
+  def today
+    calculator.day_on(as_of)
+  end
+
+  def nisab
+    today&.nisab
+  end
+
+  def net_wealth
+    today&.net
+  end
+
+  def hawl_started_on
+    calculator.current_hawl_started_on
+  end
+
+  def next_anniversary_on
+    calculator.next_anniversary_on
+  end
+
+  def first_observed_above_nisab?
+    calculator.events.any? { |event| event.type == :first_observed_above && event.date == calculator.current_hawl_started_on } &&
+      user.zakat_profile&.known_hawl_started_on.blank?
+  end
+
+  # Result of the most recent anniversary that fell within the last lunar year:
+  # the Zakat currently owed for a completed hawl.
+  def latest_anniversary
+    calculator.anniversaries.last
+  end
+
+  def due_anniversary
+    anniversary = latest_anniversary
+    return nil unless anniversary&.status == "due"
+    return nil if calculator.anniversary_for(anniversary.anniversary_on) <= as_of
+
+    anniversary
+  end
+
+  # A due anniversary was assessed on a complete day, so it stands even when
+  # something is missing today.
+  def status
+    return STATUS_DUE if due_anniversary
+    return STATUS_INSUFFICIENT if today.nil? || !today.known?
+    return STATUS_ESTIMATE if hawl_started_on && today.at_or_above_nisab?
+
+    STATUS_BELOW_NISAB
+  end
+
+  def estimated_zakat
+    return nil unless today&.known? && hawl_started_on && today.at_or_above_nisab?
+
+    (today.net * Zakat::Rules::ZAKAT_RATE).round(2)
+  end
+
+  def policy_version
+    Zakat::Knowledge.policy_version
+  end
+
+  # The date the page's headline amount is about: a completed hawl's
+  # anniversary when Zakat is owed for it, otherwise today.
+  def assessment_date
+    due_anniversary&.anniversary_on || as_of
+  end
+
+  # Zakat for the assessment date: owed for a completed hawl, or an estimate.
+  def headline_zakat
+    due_anniversary&.zakat_due || estimated_zakat
+  end
+
+  # The receivable part of an amount can be paid now or deferred until the
+  # money is collected. Without a recorded choice both options are shown.
+  PaymentSplit = Data.define(:total, :deferred, :payable_now, :undecided)
+
+  def payment_split(date = assessment_date, total = headline_zakat, items: items_on(date))
+    return nil if total.nil?
+
+    receivables = items.select { |item| item.category == "receivables" && item.included? }
+    share = ->(items) { (items.sum(BigDecimal("0")) { |item| item.counted_amount.to_d } * Zakat::Rules::ZAKAT_RATE).round(2) }
+    deferred = [ share.call(receivables.select { |item| item.account.accountable.zakat_deferred? }), total ].min
+    undecided = share.call(receivables.select { |item| item.account.accountable.zakat_payment_choice.blank? })
+
+    PaymentSplit.new(total: total, deferred: deferred, payable_now: total - deferred, undecided: undecided)
+  end
+
+  def needs_review?
+    today&.review || items_on(as_of).any?(&:problem?)
+  end
+
+  def items_on(date)
+    @items_by_date ||= {}
+    @items_by_date[date] ||= calculator.items_on(date)
+  end
+
+  def problem_items
+    items_on(as_of).select(&:problem?)
+  end
+
+  def nisab_details_on(date)
+    ledger.nisab_on(date)
+  end
+
+  def latest_gold_quote
+    ledger.latest_gold_quote
+  end
+
+  def money(amount)
+    amount && Money.new(amount, currency)
+  end
+
+  def timeline(filter)
+    Zakat::Timeline.new(report: self, filter: filter)
+  end
+
+  # Stores each anniversary result. One that differs from what was stored
+  # before supersedes the old row, so earlier results stay visible.
+  def record_anniversaries!
+    computed_at = Time.current
+    Zakat::Anniversary.transaction do
+      current = user.zakat_anniversaries.current.lock.index_by(&:anniversary_on)
+
+      calculator.anniversaries.each do |result|
+        attributes = {
+          hawl_started_on: result.hawl_started_on, status: result.status,
+          net_wealth: result.net, nisab: result.nisab, zakat_due: result.zakat_due,
+          policy_version: policy_version
+        }
+        existing = current[result.anniversary_on]
+        next if existing&.same_result?(attributes)
+
+        existing&.update!(superseded_at: computed_at)
+        user.zakat_anniversaries.create!(
+          attributes.merge(anniversary_on: result.anniversary_on, currency: currency,
+                           computed_at: computed_at, breakdown: breakdown_snapshot(result.anniversary_on))
+        )
+      end
+    end
+  end
+
+  private
+    def breakdown_snapshot(date)
+      items_on(date).map do |item|
+        {
+          account_id: item.account.id, account_name: item.account.name, category: item.category,
+          treatment: item.treatment, original_amount: item.original_amount.to_s,
+          original_currency: item.original_currency, rate: item.rate&.to_s,
+          counted_amount: item.counted_amount.to_s, reason: item.reason
+        }
+      end
+    end
+end

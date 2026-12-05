@@ -1,0 +1,28 @@
+<% sources = Zakat::Lending.source_accounts_for(Current.user) %>
+<%= render DS::Dialog.new do |dialog| %>
+  <% dialog.with_header(title: t(".title")) %>
+  <% dialog.with_body do %>
+    <div dir="<%= zakat_direction %>" class="space-y-4">
+      <p class="text-sm text-secondary"><%= t(".description") %></p>
+      <% if sources.none? %>
+        <%= render DS::Alert.new(variant: :warning, message: t(".no_cash_accounts")) %>
+      <% else %>
+        <%= styled_form_with model: @lending, url: zakat_receivables_path, scope: :zakat_lending, class: "space-y-3" do |form| %>
+          <% if @lending.errors.any? %>
+            <%= render "shared/form_errors", model: @lending %>
+          <% end %>
+          <%= form.hidden_field :idempotency_key %>
+          <%= form.text_field :borrower_name, label: t(".borrower_name"), required: true, maxlength: 120 %>
+          <%= form.select :source_account_id,
+                options_from_collection_for_select(sources, :id, ->(account) { "#{account.name} (#{account.currency})" }, @lending.source_account_id),
+                { label: t(".source_account"), prompt: t(".source_account_prompt") }, { required: true } %>
+          <%= form.number_field :amount, label: t(".amount"), min: 0.01, step: 0.01, required: true %>
+          <%= form.date_field :lent_on, label: t(".lent_on"), max: Date.current, required: true %>
+          <%= form.date_field :expected_repayment_on, label: t(".expected_repayment_on") %>
+          <p class="text-xs text-secondary"><%= t(".policy_note") %></p>
+          <%= form.submit t(".save") %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

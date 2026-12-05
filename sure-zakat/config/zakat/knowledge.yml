@@ -1,0 +1,374 @@
+# Approved Zakat knowledge pack. Each entry is a reviewed paraphrase with its
+# exact locator, never a copy of the source. The calculator, the "How was this
+# calculated?" drawer and the Zakat assistant all read from this file.
+#
+# kind:
+#   ruling      - a religious ruling; only these may be cited for a fiqh claim
+#   supporting  - explains a ruling, never cited on its own for a new claim
+#   market_data - financial evidence (prices), not a fatwa
+#   convention  - an engineering choice of this calculator
+#
+# Changing what the calculator does means raising policy_version, so stored
+# anniversary results keep the version they were computed under.
+policy_version: faraz-adam-2026-12
+
+entries:
+  - id: nisab
+    kind: ruling
+    rules: [nisab]
+    authority:
+      en: Palestinian Supreme Fatwa Council
+      ar: مجلس الإفتاء الأعلى في فلسطين
+    title:
+      en: Resolution on the nisab of Zakat
+      ar: قرار في نصاب الزكاة
+    url: https://www.darifta.ps/majles/show.php?id=310#page=4
+    locator:
+      en: PDF p. 4
+      ar: ص 4 من الملف
+    aliases:
+      en: [nisab, threshold, gold price, silver, 85 grams, minimum]
+      ar: [نصاب, النصاب, الحد, ذهب, الذهب, فضة, الفضة, غرام, عيار]
+    summary:
+      en: The nisab is 85 grams of 24-karat bullion gold at its local price on the day assessed. The dinar figure in the ruling is an illustration, not a fixed threshold. This is the only threshold used; a silver-based nisab is not applied.
+      ar: النصاب قيمة 85 غراماً من الذهب الخام عيار 24 بسعره المحلي يوم التقييم. مبلغ الدينار في القرار مثال وليس حداً ثابتاً. هذا هو الحد الوحيد المعتمد، ولا يُستعمل نصاب الفضة.
+
+  - id: hawl
+    kind: ruling
+    rules: [hawl, rate]
+    authority:
+      en: Mufti Faraz Adam
+      ar: المفتي فراز آدم
+    title:
+      en: Zakat Made Easy
+      ar: الزكاة بسهولة (Zakat Made Easy)
+    url: https://islamicportal.co.uk/wp-content/uploads/2018/01/Zakat-Made-Easy-Mufti-Faraz-Adam.pdf#page=66
+    locator:
+      en: PDF p. 66
+      ar: ص 66 من الملف
+    aliases:
+      en: [hawl, lunar year, anniversary, when is zakat due, reset, below nisab, depletion, 2.5%, rate, how much]
+      ar: [حول, الحول, سنة هجرية, ذكرى, موعد, متى, انقطع, نزل عن النصاب, نفد, 2.5, ربع العشر, قديش, كم]
+    summary:
+      en: The hawl starts when wealth reaches the nisab and is assessed again on the Hijri anniversary. Falling below the nisab during the year does not reset it while some eligible wealth remains; losing all of it does. Below the nisab on the anniversary, nothing is due for it and a new hawl starts at the next crossing. When due, Zakat is 2.5% of the whole eligible net amount.
+      ar: يبدأ الحول عند بلوغ النصاب ويُقيَّم في ذكراه الهجرية. النزول عن النصاب أثناء السنة لا يقطعه ما دام بقي مال زكوي، ويقطعه نفاد المال كله. إذا كان المال دون النصاب في الذكرى فلا زكاة عنها ويبدأ حول جديد عند بلوغه مرة أخرى. وعند الوجوب تكون الزكاة 2.5% من كامل صافي المال الزكوي.
+
+  - id: hawl_explained
+    kind: supporting
+    rules: [hawl, rate]
+    authority:
+      en: Darul Fiqh (Mufti Faraz Adam)
+      ar: دار الفقه (المفتي فراز آدم)
+    title:
+      en: Nisab and the Zakat year
+      ar: النصاب وسنة الزكاة
+    url: https://darulfiqh.com/nisab/
+    locator:
+      en: hawl and rate section
+      ar: قسم الحول والنسبة
+    aliases:
+      en: []
+      ar: []
+    summary:
+      en: Explains how the Zakat year and the 2.5% rate are applied. Its silver threshold is not used here.
+      ar: يشرح طريقة تطبيق سنة الزكاة ونسبة 2.5%. ولا يُستعمل حد الفضة الوارد فيه.
+
+  - id: personal_assets
+    kind: ruling
+    rules: [cash, precious_metals, personal_use, other_assets, currency]
+    authority:
+      en: Mufti Faraz Adam
+      ar: المفتي فراز آدم
+    title:
+      en: Zakat Made Easy, personal assets table
+      ar: الزكاة بسهولة، جدول الأموال الشخصية
+    url: https://islamicportal.co.uk/wp-content/uploads/2018/01/Zakat-Made-Easy-Mufti-Faraz-Adam.pdf#page=174
+    locator:
+      en: PDF p. 174
+      ar: ص 174 من الملف
+    aliases:
+      en: [cash, bank, savings, gold, silver, jewellery, car, house i live in, personal use, what counts]
+      ar: [نقد, كاش, بنك, حساب, مدخرات, ذهب, فضة, مجوهرات, سيارة, بيت, استعمال شخصي, شو بينحسب]
+    summary:
+      en: Cash, bank balances, gold and silver count at their value on the assessment date, with other currencies converted at that date's rate. Items for personal use, such as a car or the home you live in, do not count. Each holding is counted once.
+      ar: يُحسب النقد وأرصدة البنوك والذهب والفضة بقيمتها يوم التقييم، وتُحوَّل العملات الأخرى بسعر ذلك اليوم. لا تُحسب أغراض الاستعمال الشخصي كالسيارة وبيت السكن. ويُحسب كل مال مرة واحدة.
+
+  - id: trade_intent
+    kind: ruling
+    rules: [trade_goods]
+    authority:
+      en: Mufti Faraz Adam
+      ar: المفتي فراز آدم
+    title:
+      en: Zakat Made Easy, trade goods
+      ar: الزكاة بسهولة، عروض التجارة
+    url: https://islamicportal.co.uk/wp-content/uploads/2018/01/Zakat-Made-Easy-Mufti-Faraz-Adam.pdf#page=78
+    locator:
+      en: PDF p. 78
+      ar: ص 78 من الملف
+    aliases:
+      en: [trade, resale, stock, inventory, intent, bought to sell]
+      ar: [تجارة, عروض التجارة, بضاعة, نية, نية البيع, اشتريته لأبيعه]
+    summary:
+      en: Goods bought with the intention of resale are trade goods and count at their market value on the assessment date. The intention at purchase decides it.
+      ar: ما اشتُري بنية البيع فهو من عروض التجارة ويُحسب بقيمته السوقية يوم التقييم. والعبرة بالنية عند الشراء.
+
+  - id: real_estate
+    kind: ruling
+    rules: [trade_property, rental]
+    authority:
+      en: Mufti Faraz Adam
+      ar: المفتي فراز آدم
+    title:
+      en: Zakat Made Easy, real estate
+      ar: الزكاة بسهولة، العقارات
+    url: https://islamicportal.co.uk/wp-content/uploads/2018/01/Zakat-Made-Easy-Mufti-Faraz-Adam.pdf#page=109
+    locator:
+      en: PDF p. 109
+      ar: ص 109 من الملف
+    aliases:
+      en: [property, real estate, house, flat, land, rent, rental, landlord]
+      ar: [عقار, عقارات, بيت, شقة, أرض, ايجار, إيجار, أجار, مؤجر]
+    summary:
+      en: Property bought for resale counts at its market value. Property held only to rent out does not count at its value; the rent counts once, when it is still held on the anniversary.
+      ar: العقار المشترى للبيع يُحسب بقيمته السوقية. والعقار المحتفظ به للإيجار فقط لا تُحسب قيمته، وإنما يُحسب الإيجار مرة واحدة إذا بقي في اليد يوم الذكرى.
+
+  - id: buy_to_let
+    kind: ruling
+    rules: [rental]
+    authority:
+      en: Darul Fiqh (Mufti Faraz Adam)
+      ar: دار الفقه (المفتي فراز آدم)
+    title:
+      en: Is a buy-to-let property with plans to sell zakatable?
+      ar: هل تجب الزكاة في عقار للإيجار مع نية بيعه لاحقاً؟
+    url: https://darulfiqh.com/is-a-buy-to-let-property-with-plans-to-sell-upon-favourable-market-conditions-zakatable/
+    locator:
+      en: answer
+      ar: نص الجواب
+    aliases:
+      en: [buy to let, sell later, former rental]
+      ar: [للإيجار ثم البيع, أبيعه بعدين, كان مؤجر]
+    summary:
+      en: A rental property with a vague plan to sell when the market is good is not a trade asset. Eventually selling a former rental does not by itself show it was bought for trade.
+      ar: العقار المؤجر مع نية غير جازمة لبيعه عند تحسن السوق ليس من عروض التجارة. وبيع عقار كان مؤجراً لا يثبت وحده أنه اشتُري للتجارة.
+
+  - id: shares
+    kind: ruling
+    rules: [trade_investments]
+    authority:
+      en: Mufti Faraz Adam
+      ar: المفتي فراز آدم
+    title:
+      en: Zakat Made Easy, shares
+      ar: الزكاة بسهولة، الأسهم
+    url: https://islamicportal.co.uk/wp-content/uploads/2018/01/Zakat-Made-Easy-Mufti-Faraz-Adam.pdf#page=89
+    locator:
+      en: PDF p. 89
+      ar: ص 89 من الملف
+    aliases:
+      en: [shares, stocks, equity, trading, portfolio, investment, broker]
+      ar: [أسهم, سهم, محفظة, استثمار, تداول, بورصة, وسيط]
+    summary:
+      en: Shares bought to trade count at their full market value. Shares held long term count by the zakatable assets of the company attributable to them, when known.
+      ar: الأسهم المشتراة للمضاربة تُحسب بكامل قيمتها السوقية. والأسهم طويلة الأجل تُحسب بحصتها من الأصول الزكوية للشركة إذا عُرفت.
+
+  - id: shares_proxy
+    kind: ruling
+    rules: [long_term_investments]
+    authority:
+      en: Mufti Faraz Adam
+      ar: المفتي فراز آدم
+    title:
+      en: Zakat Made Easy, long-term shares
+      ar: الزكاة بسهولة، الأسهم طويلة الأجل
+    url: https://islamicportal.co.uk/wp-content/uploads/2018/01/Zakat-Made-Easy-Mufti-Faraz-Adam.pdf#page=114
+    locator:
+      en: PDF p. 114
+      ar: ص 114 من الملف
+    aliases:
+      en: [long term, 25%, proxy, pension, dividend, hold]
+      ar: [طويل الأجل, طويلة الأجل, 25, ربع, تقاعد, أرباح, احتفاظ]
+    summary:
+      en: When the company's zakatable assets are not known, 25% of the market value of long-term equity holdings may be used as an estimate. It is an estimate for equities only, not for funds in general, property or crypto.
+      ar: إذا لم تُعرف الأصول الزكوية للشركة يجوز اعتماد 25% من القيمة السوقية للأسهم طويلة الأجل تقديراً. وهو تقدير للأسهم فقط، لا للصناديق عموماً ولا للعقار ولا للكريبتو.
+
+  - id: receivables
+    kind: ruling
+    rules: [receivables]
+    authority:
+      en: Mufti Faraz Adam
+      ar: المفتي فراز آدم
+    title:
+      en: Zakat Made Easy, money owed to you
+      ar: الزكاة بسهولة، الدين الذي لك
+    url: https://islamicportal.co.uk/wp-content/uploads/2018/01/Zakat-Made-Easy-Mufti-Faraz-Adam.pdf#page=71
+    locator:
+      en: PDF p. 71
+      ar: ص 71 من الملف
+    aliases:
+      en: [owed to me, lent, loan i gave, receivable, borrower, pay back, repaid, defer]
+      ar: [دين إلي, دين الي, دين لي, ديني, سلفة, سلّفت, اقرضت, أقرضت, مديون, رجعلي, يرجعلي, سدد, تأجيل, أأجل]
+    summary:
+      en: Outstanding loan principal owed to you accrues Zakat every year. You may pay it each year, or defer it until the money is collected and then pay for the past years. Fees, unpaid wages and unreceived rent are not loan principal.
+      ar: أصل الدين الذي لك على غيرك تجب زكاته كل سنة. ولك أن تخرجها كل سنة، أو تؤجلها حتى تقبض المال ثم تخرج عن السنين الماضية. والرسوم والأجور غير المقبوضة والإيجار غير المقبوض ليست من أصل القرض.
+
+  - id: bad_debts
+    kind: ruling
+    rules: [receivables_doubtful]
+    authority:
+      en: Mufti Faraz Adam
+      ar: المفتي فراز آدم
+    title:
+      en: The Fiqh of Zakat, bad debts
+      ar: فقه الزكاة، الديون المعدومة
+    url: https://masjidds.org/wp-content/uploads/2020/05/ZakatPresentationsCombined.pdf#page=17
+    locator:
+      en: PDF p. 17
+      ar: ص 17 من الملف
+    aliases:
+      en: [bad debt, will not pay, denies, refuses, unrecoverable, bankrupt, insolvent]
+      ar: [دين معدوم, ما رح يرجع, ما رح يدفع, منكر, أنكر, مفلس, معسر]
+    summary:
+      en: A debt the borrower acknowledges counts. A debt that cannot be recovered despite acknowledgment, or one the borrower denies and that cannot be proven, is left out. A distant or blank repayment date, or insolvency alone, does not make a debt unrecoverable.
+      ar: الدين الذي يقرّ به المدين يُحسب. والدين الذي يتعذر تحصيله رغم الإقرار، أو الذي ينكره المدين ولا بيّنة عليه، لا يُحسب. وبُعد موعد السداد أو عدم تحديده أو الإعسار وحده لا يجعل الدين معدوماً.
+
+  - id: liabilities
+    kind: ruling
+    rules: [installments]
+    authority:
+      en: Mufti Faraz Adam
+      ar: المفتي فراز آدم
+    title:
+      en: Zakat Made Easy, liabilities
+      ar: الزكاة بسهولة، الديون التي عليك
+    url: https://islamicportal.co.uk/wp-content/uploads/2018/01/Zakat-Made-Easy-Mufti-Faraz-Adam.pdf#page=168
+    locator:
+      en: PDF p. 168
+      ar: ص 168 من الملف
+    aliases:
+      en: [i owe, debt, mortgage, loan, installment, credit card, deduct, private loan]
+      ar: [دين علي, دين عليّ, ديون, قرض, أقساط, قسط, رهن, بطاقة, خصم, بنخصم]
+    summary:
+      en: For a long-term bank loan, deduct overdue unpaid principal and the principal due in the coming lunar year, each payment once, without interest. For a personal loan, deduct what you intend to repay in the next 12 months; ask when the arrangement is unclear.
+      ar: في القرض البنكي طويل الأجل يُخصم الأصل المتأخر غير المدفوع والأصل المستحق خلال السنة الهجرية القادمة، كل دفعة مرة واحدة، دون الفوائد. وفي القرض الشخصي يُخصم ما تنوي سداده خلال 12 شهراً القادمة، ويُسأل عن الترتيب إذا لم يكن واضحاً.
+
+  - id: liabilities_summary
+    kind: supporting
+    rules: [installments]
+    authority:
+      en: Mufti Faraz Adam
+      ar: المفتي فراز آدم
+    title:
+      en: Zakat Made Easy, summary table
+      ar: الزكاة بسهولة، الجدول الملخص
+    url: https://islamicportal.co.uk/wp-content/uploads/2018/01/Zakat-Made-Easy-Mufti-Faraz-Adam.pdf#page=181
+    locator:
+      en: PDF p. 181
+      ar: ص 181 من الملف
+    aliases:
+      en: []
+      ar: []
+    summary:
+      en: The summary table words private loans more broadly; the detailed passage on p. 168 governs scheduled or intended payments.
+      ar: صياغة الجدول الملخص للقروض الشخصية أوسع، والمعتمد للدفعات المجدولة أو المنوية هو النص المفصل في ص 168.
+
+  - id: crypto
+    kind: ruling
+    rules: [crypto]
+    authority:
+      en: Mufti Faraz Adam
+      ar: المفتي فراز آدم
+    title:
+      en: "FAQs: Zakat on Digital Assets"
+      ar: أسئلة شائعة عن زكاة الأصول الرقمية
+    url: https://islamic.fasset.io/islamic/blogs/faqs-zakat-on-digital-assets
+    locator:
+      en: questions 2-10
+      ar: الأسئلة 2-10
+    aliases:
+      en: [crypto, bitcoin, btc, ethereum, eth, solana, sol, usdt, usdc, paxg, token, coin, stablecoin, staking]
+      ar: [كريبتو, عملات رقمية, بيتكوين, ايثيريوم, إيثريوم, سولانا, عملة, توكن, ستيبل]
+    summary:
+      en: BTC, USDT, USDC and PAXG count at their full value. ETH and SOL count when bought to resell for gain and do not count when held to use the network. For other tokens the category and the rights behind them decide; when unclear the holding needs review.
+      ar: تُحسب BTC وUSDT وUSDC وPAXG بكامل قيمتها. وتُحسب ETH وSOL إذا اشتُريت لإعادة البيع بربح، ولا تُحسب إذا كانت لاستعمال الشبكة. وفي العملات الأخرى العبرة بنوعها والحقوق التي تمثلها، وإذا لم يتضح ذلك تحتاج إلى مراجعة.
+
+  - id: bitcoin
+    kind: ruling
+    rules: [crypto]
+    authority:
+      en: Darul Fiqh (Mufti Faraz Adam)
+      ar: دار الفقه (المفتي فراز آدم)
+    title:
+      en: Is there a Zakat levy on one's Bitcoin holdings?
+      ar: هل تجب الزكاة في البيتكوين؟
+    url: https://darulfiqh.com/qa/worship/is-there-a-zakat-levy-on-ones-bitcoin-holdings/
+    locator:
+      en: answer
+      ar: نص الجواب
+    aliases:
+      en: [bitcoin, btc]
+      ar: [بيتكوين]
+    summary:
+      en: Bitcoin is zakatable at its market value on the assessment date.
+      ar: البيتكوين مال زكوي يُحسب بقيمته السوقية يوم التقييم.
+
+  - id: gold_price_spot
+    kind: market_data
+    rules: [gold_price]
+    authority:
+      en: Frankfurter
+      ar: Frankfurter
+    title:
+      en: Daily XAU rates
+      ar: أسعار XAU اليومية
+    url: https://frankfurter.dev/
+    locator:
+      en: rates by date
+      ar: الأسعار حسب التاريخ
+    aliases:
+      en: [gold price, price per gram, spot]
+      ar: [سعر الذهب, سعر الغرام, سعر الغرام عيار 24]
+    summary:
+      en: The daily international spot price of gold, converted from troy ounces to grams. A dated local price entered by hand replaces it for that day. A present price cannot prove a past crossing.
+      ar: سعر الذهب العالمي اليومي محولاً من الأونصة إلى الغرام. والسعر المحلي المؤرخ المدخل يدوياً يحل محله في يومه. والسعر الحالي لا يثبت بلوغ النصاب في الماضي.
+
+  - id: gold_price_palestine
+    kind: market_data
+    rules: [gold_price]
+    authority:
+      en: Gold Price Today, Palestine
+      ar: سعر الذهب اليوم، فلسطين
+    url: https://www.gold-price-today.com/palestine/
+    title:
+      en: Gold prices in Palestine
+      ar: أسعار الذهب في فلسطين
+    locator:
+      en: 24K price per gram
+      ar: سعر غرام عيار 24
+    aliases:
+      en: []
+      ar: []
+    summary:
+      en: The local Palestinian gold market price, used when it is entered with its date.
+      ar: سعر سوق الذهب المحلي في فلسطين، ويُستعمل عند إدخاله مع تاريخه.
+
+  - id: calendar
+    kind: convention
+    rules: [calendar]
+    authority:
+      en: Calculator convention
+      ar: اصطلاح الحاسبة
+    title:
+      en: Tabular Islamic calendar
+      ar: التقويم الهجري الحسابي
+    url:
+    locator:
+      en: ""
+      ar: ""
+    aliases:
+      en: [hijri date, calendar]
+      ar: [تاريخ هجري, التقويم]
+    summary:
+      en: Anniversaries use the tabular Islamic calendar, which can differ by a day from Umm al-Qura or a local sighting.
+      ar: تُحسب الذكرى بالتقويم الهجري الحسابي، وقد يختلف بيوم عن تقويم أم القرى أو الرؤية المحلية.

@@ -1,0 +1,26 @@
+# Zakat is assessed per person over the accounts they count in their own
+# finances (owned, or shared with "include in finances"), the same set their
+# dashboard totals use.
+module User::Zakatable
+  extend ActiveSupport::Concern
+
+  included do
+    has_one :zakat_profile, class_name: "Zakat::Profile", dependent: :destroy
+    has_many :zakat_anniversaries, class_name: "Zakat::Anniversary", dependent: :destroy
+  end
+
+  def zakat_accounts
+    family.accounts
+      .included_in_finances_for(self)
+      .where(status: Account::HISTORICAL_STATUSES)
+      .includes(:accountable)
+  end
+
+  def zakat_report(as_of: Date.current)
+    Zakat::Report.new(user: self, as_of: as_of)
+  end
+
+  def zakat_profile_or_default
+    zakat_profile || build_zakat_profile
+  end
+end

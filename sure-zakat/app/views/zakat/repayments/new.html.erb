@@ -1,0 +1,23 @@
+<% destinations = Zakat::Lending.source_accounts_for(Current.user) %>
+<%= render DS::Dialog.new do |dialog| %>
+  <% dialog.with_header(title: t(".title", borrower: @receivable.accountable.borrower_name.presence || @receivable.name)) %>
+  <% dialog.with_body do %>
+    <div dir="<%= zakat_direction %>" class="space-y-4">
+      <p class="text-sm text-secondary">
+        <%= t(".outstanding_html", amount: zakat_money(@repayment.outstanding, @receivable.currency)) %>
+      </p>
+      <%= styled_form_with model: @repayment, url: zakat_receivable_repayments_path(@receivable), scope: :zakat_repayment, class: "space-y-3" do |form| %>
+        <% if @repayment.errors.any? %>
+          <%= render "shared/form_errors", model: @repayment %>
+        <% end %>
+        <%= form.hidden_field :idempotency_key %>
+        <%= form.select :destination_account_id,
+              options_from_collection_for_select(destinations, :id, ->(account) { "#{account.name} (#{account.currency})" }, @repayment.destination_account_id),
+              { label: t(".destination_account"), prompt: t(".destination_account_prompt") }, { required: true } %>
+        <%= form.number_field :amount, label: t(".amount"), min: 0.01, max: @repayment.outstanding, step: 0.01, required: true %>
+        <%= form.date_field :repaid_on, label: t(".repaid_on"), max: Date.current, required: true %>
+        <%= form.submit t(".save") %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

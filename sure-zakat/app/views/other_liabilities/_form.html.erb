@@ -1,0 +1,10 @@
+<%# locals: (account:, url:) %>
+
+<%= render "accounts/form", account: account, url: url do |form| %>
+  <% if preview_features_enabled? %>
+    <%= form.fields_for :accountable do |liability_form| %>
+      <%= liability_form.number_field :monthly_installment,
+            label: t("other_liabilities.form.monthly_installment"), min: 0.01, step: 0.01 %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,265 @@
+---
+en:
+  zakat:
+    shared:
+      language_names:
+        ar: العربية
+        en: English
+      not_available: Not available
+      hijri_date: '%{day} %{month} %{year} AH'
+      madhab_statement: We follow the Hanafi school for the hawl (the lunar year), and show the source of every other rule in the calculator details.
+    hijri_months:
+      muharram: Muharram
+      safar: Safar
+      rabi_al_awwal: Rabi al-Awwal
+      rabi_al_thani: Rabi al-Thani
+      jumada_al_ula: Jumada al-Ula
+      jumada_al_akhirah: Jumada al-Akhirah
+      rajab: Rajab
+      shaban: Shaban
+      ramadan: Ramadan
+      shawwal: Shawwal
+      dhu_al_qadah: Dhu al-Qadah
+      dhu_al_hijjah: Dhu al-Hijjah
+    reasons:
+      cash: Cash and bank balances count in full.
+      held_for_trade: Held for trade, so its market value counts.
+      held_for_rental: Held only to rent out, so its value does not count; the rent counts once it is in cash on the anniversary.
+      personal_use: Items for personal use are not zakatable.
+      precious_metal: Gold and silver count at their recorded value.
+      receivable_outstanding: Money lent counts by what is still owed to you.
+      other_asset: Other assets are not counted unless marked as gold, silver or money owed to you.
+      credit_card_due: The card balance is due now, so it is deducted in full.
+      loan_installments: Overdue amounts and installments due within the coming lunar year are deducted.
+      loan_schedule_missing: Add the loan's rate and term so its installments can be worked out.
+      liability_installments: Installments due within the coming lunar year are deducted.
+      installment_missing: Add the monthly installment so the amount due this year can be deducted.
+      exchange_rate_missing: No exchange rate was found for this currency on that date.
+      long_term_proxy: 'Held long term: 25% of its market value counts, an estimate used when the companies'' zakatable assets are unknown.'
+      investment_intent_unknown: Choose whether these shares are held to trade or long term.
+      property_intent_unknown: Choose whether this property was bought to sell or to rent out.
+      crypto_counted: BTC, USDT, USDC and PAXG count at their full value.
+      crypto_resale: Held to resell for gain, so its value counts.
+      crypto_network_use: Held to use the network, so it does not count.
+      crypto_intent_unknown: 'ETH and SOL depend on why you hold them: choose resale or network use.'
+      crypto_unclassified: This token is not classified by the approved source. Choose why you hold it, or it stays out of the total for review.
+      crypto_mixed: This account holds tokens with different rules. Record them in separate accounts to classify each.
+      receivable_unrecoverable: 'Left out: the borrower acknowledges it but cannot repay.'
+      receivable_denied: 'Left out: the borrower denies the debt and it cannot be proven.'
+    gold_sources:
+      frankfurter: Frankfurter (spot gold, XAU)
+      manual: Entered manually
+    holding_intent:
+      label: Zakat — why do you hold this?
+      unknown: Not set
+      effective_on: Since
+      intents:
+        trade: To sell (trade)
+        rental: To rent out
+        long_term: Long term
+        resale: To resell for gain
+        network_use: To use the network
+    receivables:
+      account_name: Loan to %{borrower}
+      new:
+        title: Record money I lent
+        description: Moves the amount from a cash account into a new "Money owed to me" account, so your net worth stays the same and Zakat counts it as a debt owed to you.
+        borrower_name: Borrower
+        source_account: Paid from
+        source_account_prompt: Choose an account
+        amount: Amount
+        lent_on: Date lent
+        expected_repayment_on: Expected repayment date (optional)
+        policy_note: Counted toward Zakat by the amount still outstanding.
+        no_cash_accounts: Add a cash account first, so the loan has an account to come from.
+        save: Record loan
+      create:
+        saved: Loan recorded.
+    repayments:
+      new:
+        title: Record a repayment from %{borrower}
+        outstanding_html: 'Still owed: %{amount}'
+        destination_account: Paid into
+        destination_account_prompt: Choose an account
+        amount: Amount
+        repaid_on: Date repaid
+        save: Record repayment
+      create:
+        saved: Repayment recorded.
+    gold_prices:
+      new:
+        title: Add a gold price
+        description: Enter the price of one gram of 24-karat gold, for example from a local gold market. It replaces the automatic price for that day.
+        quoted_on: Date
+        currency: Currency
+        price_per_gram: Price per gram (24K)
+        source_reference: Source
+        source_reference_placeholder: Shop name or link
+        karat_note: Only 24-karat prices are used for the nisab.
+        save: Save price
+      create:
+        saved: Gold price saved.
+    profiles:
+      edit:
+        title: When did your hawl start?
+        description: If your wealth was already at or above the nisab before your first record in Sure, enter the date the hawl began. Leave it empty to start from the records.
+        known_hawl_started_on: Hawl start date
+        save: Save
+      update:
+        saved: Hawl start saved.
+    show:
+      title: Zakat
+      how_calculated: How was this calculated?
+      empty:
+        title: No accounts yet
+        description: Add your accounts to see whether Zakat is due.
+        action: Add an account
+      ask: Ask about my Zakat
+    summary:
+      headline:
+        due: Zakat due
+        estimate: Estimated Zakat
+        below_nisab: No Zakat due
+        insufficient_data: Zakat
+      due_since_html: Due since the anniversary on %{date}
+      estimate_on_html: At the anniversary on %{date}, if your wealth stays the same
+      missing: Some accounts are missing information. See how it was calculated.
+      net_wealth: Net zakatable wealth
+      nisab: Nisab (85 g of gold)
+      gold_price_html: '%{price} per gram'
+      hawl: Hawl started
+      anniversary_html: Anniversary %{date}
+      no_hawl: Below the nisab
+    timeline:
+      title: Net wealth and nisab
+      last_12_months: Last 12 months
+      series:
+        net: Net wealth
+        nisab: Nisab
+      anniversary: Anniversary
+      no_data: No data for this period.
+      chart_label: Chart of net zakatable wealth against the nisab over time
+    breakdown:
+      title: How was this calculated?
+      as_of_html: '%{date} (%{hijri})'
+      gross_assets: Zakatable assets
+      deductions: Deductions
+      net_wealth: Net zakatable wealth
+      nisab: Nisab
+      two_and_half_percent: Zakat (2.5%)
+      nisab_explanation_html: 'Nisab: %{grams} g × %{price} per gram on %{date} (%{source}).'
+      nisab_conversion_html: Converted from %{from} to %{to} at %{rate}.
+      nisab_missing: No gold price on or shortly before this date, so the nisab is unknown.
+      add_gold_price: Add a gold price
+      hawl_html: Hawl started %{start}; anniversary %{anniversary}.
+      change_hawl_start: Change
+      anniversary_html: Anniversary of the hawl that started %{start}.
+      items: Accounts
+      no_items: No accounts on this date.
+      fix: Fix
+      not_counted: Not counted
+      rules: Rules and sources
+      deferred: Can wait until collected
+      payable_now: Payable now
+      undecided_html: Zakat on money owed to you (%{amount}) can be paid now or when it is collected. Choose in the account.
+      policy_version: Policy version %{version}
+    assistant:
+      placeholder: Ask about your Zakat
+      disclosure: Claude receives your question and, for questions about your own Zakat, this assessment's totals and account types. No names or transactions.
+      how_calculated: How was this calculated?
+      rate_limited: Too many questions in a minute. Try again shortly.
+      categories:
+        cash: Cash
+        receivables: Money owed to you
+        loans: Loans
+        other_liabilities: Other debts
+        credit_cards: Credit cards
+        precious_metals: Gold and silver
+        crypto: Crypto
+        trade_investments: Shares held to trade
+        long_term_investments: Long-term shares
+        trade_property: Property for sale
+      fallback:
+        not_settled: The approved references do not settle this case.
+        nisab: 'The nisab is %{nisab}: 85 g of 24K gold at %{price} per gram.'
+        payment: Of this, %{deferred} is on money owed to you and can wait until it is collected; %{now} is payable now.
+        review: Some items need review and count as zero until you decide them.
+        status:
+          due: 'Zakat due for the hawl that completed on %{date}: %{zakat}, which is 2.5% of net zakatable wealth of %{net}, at or above the nisab of %{nisab}.'
+          estimate: 'If your wealth stays at or above the nisab until %{next}, Zakat would be about %{zakat}: 2.5% of %{net}. This is an estimate.'
+          below_nisab: Net zakatable wealth of %{net} is below the nisab of %{nisab}, so no Zakat is due now.
+          insufficient_data: Some information is missing for %{date}, so the amount cannot be worked out yet.
+        scenario:
+          receivable_repaid: 'If %{amount} of the money owed to you were repaid:'
+          debt_paid: 'If you paid %{amount} of your debt:'
+          cash_change: 'If your cash changed by %{amount}:'
+          change: '%{category} %{before} → %{after}.'
+          totals: Net zakatable wealth %{net_before} → %{net_after}; Zakat %{zakat_before} → %{zakat_after}.
+          deferred: The part that can wait until collected goes %{before} → %{after}, and the part payable now %{now_before} → %{now_after}.
+          nothing_saved: This is only a scenario. Nothing was recorded.
+        clarify:
+          unknown_kind: I can work out a repayment to you, a payment of your debt, or a change in cash. Which one do you mean?
+          invalid_amount: What amount should I use?
+          incomplete_day: This assessment is missing information, so a scenario cannot be worked out on it.
+          no_cash_account: There is no cash account to move the money into or out of.
+          no_account: There is no matching account with a balance on this date.
+          ambiguous_account: 'Which one do you mean: %{names}?'
+          exceeds_balance: That is more than the balance on this date.
+        undecided: The Zakat on money owed to you, %{amount}, can be paid now or deferred until it is collected; no choice is recorded yet.
+  errors:
+    messages:
+      in_future: can't be in the future
+      before_lending: can't be before the date lent
+      exceeds_outstanding: is more than is still owed
+      unsupported_for_holding_intent: must be an investment, property or crypto account
+  activemodel:
+    attributes:
+      zakat/lending:
+        borrower_name: Borrower
+        source_account_id: Paid from
+        amount: Amount
+        lent_on: Date lent
+        expected_repayment_on: Expected repayment date
+      zakat/repayment:
+        destination_account_id: Paid into
+        amount: Amount
+        repaid_on: Date repaid
+  activerecord:
+    attributes:
+      gold_price:
+        quoted_on: Date
+        price_per_gram: Price per gram
+        source_reference: Source
+      zakat/profile:
+        known_hawl_started_on: Hawl start date
+      account:
+        zakat_intent: Zakat holding intent
+        zakat_intent_effective_on: Holding intent date
+  other_assets:
+    form:
+      subtype: Type
+      none: Other
+      borrower_name: Borrower (for money owed to me)
+      debt_status: Is the borrower able and willing to repay?
+      payment_choice: Zakat on this debt
+      not_set: Not set
+      debt_statuses:
+        acknowledged: Acknowledges it
+        unrecoverable: Acknowledges it but cannot repay
+        denied: Denies it
+      payment_choices:
+        annual: Pay every year
+        deferred: Pay when collected
+    subtypes:
+      gold:
+        short: Gold
+        long: Gold
+      silver:
+        short: Silver
+        long: Silver
+      receivable:
+        short: Money owed to me
+        long: Money owed to me
+  other_liabilities:
+    form:
+      monthly_installment: Monthly installment

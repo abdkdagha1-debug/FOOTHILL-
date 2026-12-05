@@ -1,0 +1,12 @@
+<%# locals: (form:, account:) %>
+<% if preview_features_enabled? %>
+  <div class="space-y-2" data-testid="zakat-holding-intent">
+    <%= form.select :zakat_intent,
+          account.zakat_intent_options.map { |intent| [ t("zakat.holding_intent.intents.#{intent}"), intent ] },
+          { label: t("zakat.holding_intent.label"), include_blank: t("zakat.holding_intent.unknown"), selected: account.zakat_intent } %>
+    <%= form.date_field :zakat_intent_effective_on,
+          label: t("zakat.holding_intent.effective_on"),
+          value: account.zakat_intent_effective_on.presence || (Time.zone.today - 2.years if account.new_record?),
+          max: Date.current %>
+  </div>
+<% end %>

@@ -1,0 +1,266 @@
+---
+ar:
+  layouts:
+    application:
+      nav:
+        zakat: الزكاة
+  zakat:
+    shared:
+      language_names:
+        ar: العربية
+        en: English
+      not_available: غير متوفر
+      hijri_date: '%{day} %{month} %{year} هـ'
+      madhab_statement: نعتمد المذهب الحنفي في حساب الحول، ونبيّن مصدر كل قاعدة أخرى في تفاصيل الحاسبة
+    hijri_months:
+      muharram: محرّم
+      safar: صفر
+      rabi_al_awwal: ربيع الأول
+      rabi_al_thani: ربيع الآخر
+      jumada_al_ula: جمادى الأولى
+      jumada_al_akhirah: جمادى الآخرة
+      rajab: رجب
+      shaban: شعبان
+      ramadan: رمضان
+      shawwal: شوّال
+      dhu_al_qadah: ذو القعدة
+      dhu_al_hijjah: ذو الحجة
+    reasons:
+      cash: النقد وأرصدة البنوك تُحسب كاملة.
+      held_for_trade: مقتنى بنية التجارة، فتُحسب قيمته السوقية.
+      held_for_rental: للإيجار فقط، فلا تُحسب قيمته؛ ويُحسب الإيجار إذا بقي نقدًا في يوم الذكرى.
+      personal_use: ما كان للاستخدام الشخصي لا زكاة فيه.
+      precious_metal: الذهب والفضة يُحسبان بقيمتهما المسجّلة.
+      receivable_outstanding: المال المُقرَض يُحسب بالمبلغ المتبقي لك.
+      other_asset: الأصول الأخرى لا تُحسب إلا إذا صُنّفت ذهبًا أو فضة أو دينًا لك.
+      credit_card_due: رصيد البطاقة مستحق الآن، فيُخصم كاملًا.
+      loan_installments: تُخصم المبالغ المتأخرة والأقساط المستحقة خلال السنة القمرية القادمة.
+      loan_schedule_missing: أضف نسبة الفائدة ومدة القرض لحساب أقساطه.
+      liability_installments: تُخصم الأقساط المستحقة خلال السنة القمرية القادمة.
+      installment_missing: أضف القسط الشهري لخصم المستحق خلال السنة.
+      exchange_rate_missing: لا يوجد سعر صرف لهذه العملة في ذلك التاريخ.
+      long_term_proxy: 'أسهم طويلة الأجل: يُحسب 25% من قيمتها السوقية، تقديرًا عند عدم معرفة الأصول الزكوية للشركات.'
+      investment_intent_unknown: حدّد إن كانت هذه الأسهم للمضاربة أو طويلة الأجل.
+      property_intent_unknown: حدّد إن كان هذا العقار مشترى للبيع أو للإيجار.
+      crypto_counted: تُحسب BTC وUSDT وUSDC وPAXG بكامل قيمتها.
+      crypto_resale: مقتناة لإعادة البيع بربح، فتُحسب قيمتها.
+      crypto_network_use: مقتناة لاستعمال الشبكة، فلا تُحسب.
+      crypto_intent_unknown: 'حكم ETH وSOL حسب النية: اختر إعادة البيع أو استعمال الشبكة.'
+      crypto_unclassified: هذه العملة غير مصنفة في المصدر المعتمد. حدّد نيتك منها، وإلا تبقى خارج المجموع للمراجعة.
+      crypto_mixed: هذا الحساب فيه عملات أحكامها مختلفة. سجّلها في حسابات منفصلة لتصنيف كل منها.
+      receivable_unrecoverable: 'غير محسوب: المدين مقرّ به لكنه عاجز عن السداد.'
+      receivable_denied: 'غير محسوب: المدين ينكر الدين ولا بيّنة عليه.'
+    gold_sources:
+      frankfurter: Frankfurter (سعر الذهب الفوري XAU)
+      manual: مُدخل يدويًا
+    holding_intent:
+      label: الزكاة — ما نيتك من اقتناء هذا؟
+      unknown: غير محدد
+      effective_on: منذ
+      intents:
+        trade: للبيع (تجارة)
+        rental: للإيجار
+        long_term: طويل الأجل
+        resale: لإعادة البيع بربح
+        network_use: لاستعمال الشبكة
+    receivables:
+      account_name: قرض إلى %{borrower}
+      new:
+        title: تسجيل مال أقرضته
+        description: يُنقل المبلغ من حساب نقدي إلى حساب جديد «ديون لي»، فيبقى صافي ثروتك كما هو، وتحسبه الزكاة دينًا لك.
+        borrower_name: المقترض
+        source_account: يُدفع من
+        source_account_prompt: اختر حسابًا
+        amount: المبلغ
+        lent_on: تاريخ الإقراض
+        expected_repayment_on: تاريخ السداد المتوقع (اختياري)
+        policy_note: يُحسب في الزكاة بالمبلغ المتبقي.
+        no_cash_accounts: أضف حسابًا نقديًا أولًا ليُدفع منه القرض.
+        save: تسجيل القرض
+      create:
+        saved: تم تسجيل القرض.
+    repayments:
+      new:
+        title: تسجيل سداد من %{borrower}
+        outstanding_html: 'المتبقي: %{amount}'
+        destination_account: يُودع في
+        destination_account_prompt: اختر حسابًا
+        amount: المبلغ
+        repaid_on: تاريخ السداد
+        save: تسجيل السداد
+      create:
+        saved: تم تسجيل السداد.
+    gold_prices:
+      new:
+        title: إضافة سعر ذهب
+        description: أدخل سعر غرام الذهب عيار 24، مثلًا من سوق الذهب المحلي. يحل محل السعر التلقائي لذلك اليوم.
+        quoted_on: التاريخ
+        currency: العملة
+        price_per_gram: سعر الغرام (عيار 24)
+        source_reference: المصدر
+        source_reference_placeholder: اسم المحل أو رابط
+        karat_note: يُعتمد سعر عيار 24 فقط في حساب النصاب.
+        save: حفظ السعر
+      create:
+        saved: تم حفظ سعر الذهب.
+    profiles:
+      edit:
+        title: متى بدأ حولك؟
+        description: إن كان مالك بالغًا النصاب قبل أول سجل لك في Sure، أدخل تاريخ بداية الحول. اتركه فارغًا ليُحسب من السجلات.
+        known_hawl_started_on: تاريخ بداية الحول
+        save: حفظ
+      update:
+        saved: تم حفظ بداية الحول.
+    show:
+      title: الزكاة
+      how_calculated: كيف انحسب المبلغ؟
+      empty:
+        title: لا توجد حسابات بعد
+        description: أضف حساباتك لمعرفة إن كانت الزكاة واجبة.
+        action: إضافة حساب
+      ask: اسأل عن زكاتي
+    summary:
+      headline:
+        due: الزكاة المستحقة
+        estimate: الزكاة المتوقعة
+        below_nisab: لا زكاة مستحقة
+        insufficient_data: الزكاة
+      due_since_html: مستحقة منذ تمام الحول في %{date}
+      estimate_on_html: عند تمام الحول في %{date}، إن بقي المال كما هو
+      missing: بعض الحسابات تنقصها معلومات. شاهد كيف انحسب المبلغ.
+      net_wealth: صافي المال الزكوي
+      nisab: النصاب (85 غرام ذهب)
+      gold_price_html: '%{price} للغرام'
+      hawl: بداية الحول
+      anniversary_html: تمام الحول %{date}
+      no_hawl: دون النصاب
+    timeline:
+      title: صافي المال والنصاب
+      last_12_months: آخر 12 شهرًا
+      series:
+        net: صافي المال
+        nisab: النصاب
+      anniversary: تمام الحول
+      no_data: لا توجد بيانات لهذه الفترة.
+      chart_label: رسم بياني لصافي المال الزكوي مقارنة بالنصاب عبر الزمن
+    breakdown:
+      title: كيف انحسب المبلغ؟
+      as_of_html: '%{date} (%{hijri})'
+      gross_assets: الأصول الزكوية
+      deductions: الخصومات
+      net_wealth: صافي المال الزكوي
+      nisab: النصاب
+      two_and_half_percent: الزكاة (2.5%)
+      nisab_explanation_html: 'النصاب: %{grams} غرام × %{price} للغرام في %{date} (%{source}).'
+      nisab_conversion_html: محوّل من %{from} إلى %{to} بسعر %{rate}.
+      nisab_missing: لا يوجد سعر ذهب في هذا التاريخ أو قبله بقليل، فالنصاب غير معروف.
+      add_gold_price: إضافة سعر ذهب
+      hawl_html: بدأ الحول %{start}، وتمامه %{anniversary}.
+      change_hawl_start: تغيير
+      anniversary_html: تمام الحول الذي بدأ في %{start}.
+      items: الحسابات
+      no_items: لا توجد حسابات في هذا التاريخ.
+      fix: إصلاح
+      not_counted: غير محسوب
+      rules: القواعد والمصادر
+      deferred: يمكن تأجيله حتى القبض
+      payable_now: مستحق الدفع الآن
+      undecided_html: زكاة الدين الذي لك (%{amount}) يمكن دفعها الآن أو عند قبضه. اختر ذلك في الحساب.
+      policy_version: نسخة السياسة %{version}
+    assistant:
+      placeholder: اسأل عن زكاتك
+      disclosure: يصل Claude سؤالك، وفي الأسئلة عن زكاتك يصله مجموع هذا التقييم وأنواع الحسابات فقط، بلا أسماء ولا معاملات.
+      how_calculated: كيف انحسب المبلغ؟
+      rate_limited: أسئلة كثيرة خلال دقيقة. حاول بعد قليل.
+      categories:
+        cash: النقد
+        receivables: الدين الذي لك
+        loans: القروض
+        other_liabilities: ديون أخرى
+        credit_cards: البطاقات الائتمانية
+        precious_metals: الذهب والفضة
+        crypto: العملات الرقمية
+        trade_investments: أسهم للمضاربة
+        long_term_investments: أسهم طويلة الأجل
+        trade_property: عقار للبيع
+      fallback:
+        not_settled: المراجع المعتمدة لا تحسم هذه الحالة.
+        nisab: 'النصاب %{nisab}: قيمة 85 غرامًا من الذهب عيار 24 بسعر %{price} للغرام.'
+        payment: منها %{deferred} عن الدين الذي لك ويمكن تأجيلها حتى تقبضه، و%{now} مستحقة الآن.
+        review: بعض البنود تحتاج مراجعة وتُحسب صفرًا حتى تحدد حكمها.
+        status:
+          due: 'الزكاة المستحقة عن الحول الذي اكتمل في %{date}: %{zakat}، وهي 2.5% من صافي المال الزكوي %{net}، وهو بالغ النصاب %{nisab}.'
+          estimate: 'إذا بقي مالك بالغًا النصاب حتى %{next} فالزكاة تقريبًا %{zakat}: 2.5% من %{net}. هذا تقدير.'
+          below_nisab: صافي المال الزكوي %{net} دون النصاب %{nisab}، فلا زكاة مستحقة الآن.
+          insufficient_data: تنقص بعض المعلومات في %{date}، فلا يمكن حساب المبلغ بعد.
+        scenario:
+          receivable_repaid: 'لو رجعلك %{amount} من الدين الذي لك:'
+          debt_paid: 'لو دفعت %{amount} من دينك:'
+          cash_change: 'لو تغيّر نقدك بمقدار %{amount}:'
+          change: '%{category} %{before} ← %{after}.'
+          totals: صافي المال الزكوي %{net_before} ← %{net_after}، والزكاة %{zakat_before} ← %{zakat_after}.
+          deferred: الجزء الذي يمكن تأجيله حتى القبض %{before} ← %{after}، والجزء المستحق الآن %{now_before} ← %{now_after}.
+          nothing_saved: هذا مجرد سيناريو، ولم يُسجَّل أي شيء.
+        clarify:
+          unknown_kind: بقدر أحسب سداد دين لك، أو دفع دين عليك، أو تغيّر في النقد. أي واحد تقصد؟
+          invalid_amount: أي مبلغ أستعمل؟
+          incomplete_day: هذا التقييم تنقصه معلومات، فلا يمكن حساب سيناريو عليه.
+          no_cash_account: لا يوجد حساب نقدي لنقل المال إليه أو منه.
+          no_account: لا يوجد حساب مطابق برصيد في هذا التاريخ.
+          ambiguous_account: 'أي واحد تقصد: %{names}؟'
+          exceeds_balance: هذا أكثر من الرصيد في هذا التاريخ.
+        undecided: زكاة الدين الذي لك، %{amount}، يمكن دفعها الآن أو تأجيلها حتى تقبضه، ولم تحدد اختيارك بعد.
+  errors:
+    messages:
+      in_future: لا يمكن أن يكون في المستقبل
+      before_lending: لا يمكن أن يكون قبل تاريخ الإقراض
+      exceeds_outstanding: أكبر من المبلغ المتبقي
+      unsupported_for_holding_intent: يجب أن يكون حساب استثمار أو عقار أو عملات رقمية
+  activemodel:
+    attributes:
+      zakat/lending:
+        borrower_name: المقترض
+        source_account_id: يُدفع من
+        amount: المبلغ
+        lent_on: تاريخ الإقراض
+        expected_repayment_on: تاريخ السداد المتوقع
+      zakat/repayment:
+        destination_account_id: يُودع في
+        amount: المبلغ
+        repaid_on: تاريخ السداد
+  activerecord:
+    attributes:
+      gold_price:
+        quoted_on: التاريخ
+        price_per_gram: سعر الغرام
+        source_reference: المصدر
+      zakat/profile:
+        known_hawl_started_on: تاريخ بداية الحول
+      account:
+        zakat_intent: نية الاقتناء للزكاة
+        zakat_intent_effective_on: تاريخ النية
+  other_assets:
+    form:
+      subtype: النوع
+      none: أخرى
+      borrower_name: المقترض (للدين الذي لي)
+      debt_status: هل المدين قادر وراضٍ بالسداد؟
+      payment_choice: زكاة هذا الدين
+      not_set: غير محدد
+      debt_statuses:
+        acknowledged: مقرّ به
+        unrecoverable: مقرّ لكنه عاجز عن السداد
+        denied: منكر له
+      payment_choices:
+        annual: أدفعها كل سنة
+        deferred: أدفعها عند القبض
+    subtypes:
+      gold:
+        short: ذهب
+        long: ذهب
+      silver:
+        short: فضة
+        long: فضة
+      receivable:
+        short: دين لي
+        long: دين لي
