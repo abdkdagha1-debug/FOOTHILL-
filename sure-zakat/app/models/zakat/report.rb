@@ -94,7 +94,7 @@ class Zakat::Report
       user.zakat_profile&.known_hawl_started_on.blank?
   end
 
-  # Result of the most recent anniversary that fell within the last lunar year:
+  # Result of the most recent anniversary that fell within the last hawl year:
   # the Zakat currently owed for a completed hawl.
   def latest_anniversary
     calculator.anniversaries.last

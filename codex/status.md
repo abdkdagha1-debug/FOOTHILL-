@@ -280,3 +280,35 @@ caption to "spot price by default; a local price you enter takes precedence".
     test/models/assistant_message_test.rb test/controllers/chats_controller_test.rb
     test/controllers/messages_controller_test.rb test/controllers/portfolios_controller_test.rb`: 861 runs, 6038
     assertions, 0 failures, 0 errors. `bin/rubocop`: 3805 files, no offenses.
+
+## T8: Correct the Gregorian source citation and demo documentation
+
+- `done` in this commit. No rate, date, eligibility or stored result changed; `policy_version` left at
+  `faraz-adam-2026-12b` so stored anniversaries are not re-recorded for a wording change.
+  - Primary page checked: `https://www.dar-alifta.org/ar/fatwa/details/19862` (HTTP 200) shows رقم الفتوى **8124**,
+    dated 15 November 2023, from Dr Shawki Allam, titled "حكم إخراج الزكاة بناء على الحول الشمسي (السنة الميلادية)
+    وبيان كيفية ذلك"; 19862 is the page id. `gregorian_hawl` title and locator in both languages now say fatwa 8124
+    (with the date); the URL is unchanged.
+  - Scope: the question comes from a commercial establishment whose budget follows the Gregorian year. The fatwa keeps
+    the lunar year as the rule and allows the Gregorian year at 2.577% "إذا تعسَّر على المكلَّف حساب زكاته بالعام الهجري"
+    because his wealth is only known from the establishment's Gregorian budget. The knowledge summary (en/ar) and
+    `docs/zakat.md` now state that condition.
+  - **Owner question (not changed):** the app offers the Gregorian option to every user and does not check the
+    condition. Options: keep it open with the note (current), add a short "use this if your accounts follow the
+    Gregorian year" hint, or restrict it. Left for the owner.
+  - `docs/zakat.md`: `/zakat` is a regular feature (desktop sidebar, user menu on the phone), not preview-gated; the
+    breakdown is the `/zakat/breakdown` page, not a drawer (5 places); hawl/rate row says Hijri by default and
+    2.577% for Gregorian; loan, private-debt and other-liability windows are "the coming hawl year (Hijri or
+    Gregorian)"; anniversary results describe the T7 supersession and the page job; known-limits line on mobile
+    navigation corrected.
+  - Comments: `Zakat::Knowledge` ("breakdown page", not "drawer"), `Zakat::Report#latest_anniversary` ("last hawl
+    year", not "lunar year").
+  - User-facing debt strings (en/ar): `loan_installments`, `liability_installments`, the breakdown `sections.loans/
+    other_liabilities.how` and `row.due_share_html` no longer say "lunar"/"Hijri" year; they say the coming year
+    (Hijri or Gregorian, as the hawl is counted), matching `Zakat::Rules#year_end`.
+  - Checks: `ANTHROPIC_API_KEY=dummy-test-token PARALLEL_WORKERS=1 bin/rails test test/models/zakat
+    test/controllers/zakat_controller_test.rb test/models/assistant test/models/assistant_test.rb
+    test/controllers/chats_controller_test.rb test/controllers/messages_controller_test.rb`: 823 runs, 5841
+    assertions, 0 failures, 0 errors. `PARALLEL_WORKERS=1 bin/rails test test/i18n_test.rb`: 20 runs, 0 failures
+    (4 skips, existing). YAML of `knowledge.yml` and both Zakat locale files loads. `bin/rubocop app/models/zakat`:
+    no offenses. `grep` of `docs/zakat.md` for "drawer", "lunar", "preview": none left.

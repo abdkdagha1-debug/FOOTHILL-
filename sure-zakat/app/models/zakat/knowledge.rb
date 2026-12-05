@@ -1,5 +1,5 @@
 # The approved knowledge pack (config/zakat/knowledge.yml): every rule the
-# calculator applies, with the source it rests on. The drawer and the Zakat
+# calculator applies, with the source it rests on. The breakdown page and the Zakat
 # assistant cite only entries from here, so a link shown to the user always
 # comes from this file, never from generated text.
 module Zakat::Knowledge

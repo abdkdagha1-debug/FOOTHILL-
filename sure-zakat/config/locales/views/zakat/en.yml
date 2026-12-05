@@ -30,9 +30,9 @@ en:
       receivable_outstanding: Money lent counts by what is still owed to you.
       other_asset: Other assets are not counted unless marked as gold, silver or money owed to you.
       credit_card_due: The card balance is due now, so it is deducted in full.
-      loan_installments: Overdue amounts and installments due within the coming lunar year are deducted.
+      loan_installments: Overdue amounts and installments due within the coming year (Hijri or Gregorian, as you count your hawl) are deducted.
       loan_schedule_missing: Add the loan's rate and term so its installments can be worked out.
-      liability_installments: Installments due within the coming lunar year are deducted.
+      liability_installments: Installments due within the coming year (Hijri or Gregorian, as you count your hawl) are deducted.
       installment_missing: Add the monthly installment so the amount due this year can be deducted.
       exchange_rate_missing: No exchange rate was found for this currency on that date.
       long_term_proxy: 'Held long term: 25% of its market value counts, an estimate used when the companies'' zakatable assets are unknown.'
@@ -183,7 +183,7 @@ en:
       row:
         converted_html: '%{amount} at a rate of %{rate}'
         counted_share_html: '%{share} of a value of %{amount}'
-        due_share_html: '%{share} of a balance of %{amount} falls due this lunar year'
+        due_share_html: '%{share} of a balance of %{amount} falls due within the coming year'
       sections:
         cash:
           title: Cash and bank accounts
@@ -211,10 +211,10 @@ en:
           how: The balance is due now, so it is deducted in full.
         loans:
           title: Loans
-          how: Overdue amounts and installments due within the coming lunar year are deducted.
+          how: Overdue amounts and installments due within the coming year (Hijri or Gregorian, as you count your hawl) are deducted.
         other_liabilities:
           title: Other debts
-          how: Installments due within the coming lunar year are deducted.
+          how: Installments due within the coming year (Hijri or Gregorian, as you count your hawl) are deducted.
       rules: Rules and sources
       deferred: Can wait until collected
       payable_now: Payable now

@@ -1,7 +1,8 @@
 # Zakat
 
-The Zakat page (`/zakat`, behind preview features) answers four questions for
-the signed-in user:
+The Zakat page (`/zakat`) is a regular feature, linked from the desktop sidebar
+and, on the phone, from the user menu. It answers four questions for the
+signed-in user:
 
 1. Has their net zakatable wealth reached the nisab?
 2. When did the current hawl start, and when is its next anniversary?
@@ -9,8 +10,8 @@ the signed-in user:
 4. Which accounts produced that figure, and under which rule?
 
 Every number on the page comes from one engine (`Zakat::Calculator`), so the
-summary cards, the chart, the table and the "How was this calculated?" drawer
-always agree.
+summary cards, the chart, the "How was this calculated?" page
+(`/zakat/breakdown`) and the assistant always agree.
 
 > نعتمد المذهب الحنفي في حساب الحول، ونبيّن مصدر كل قاعدة أخرى في تفاصيل الحاسبة
 
@@ -22,21 +23,21 @@ Fatwa Council. The approved knowledge pack is
 [`config/zakat/knowledge.yml`](../config/zakat/knowledge.yml): one entry per
 source, with its authority, canonical URL, exact PDF page or section, Arabic
 and English paraphrases, the calculator rules it supports, and search aliases.
-`Zakat::Knowledge` reads it; the drawer, the per-account reasons and the Zakat
+`Zakat::Knowledge` reads it; the breakdown page, the per-account reasons and the Zakat
 assistant all cite from it, never from generated text.
 
 | Rule | Behaviour | Entry |
 | --- | --- | --- |
 | Nisab | 85 g × the 24K price per gram on the date. The ruling refers to the local price; by default Sure uses the international spot price (see [Gold price](#gold-price)), and a dated local 24K price the family enters replaces it for that day. The only threshold; a silver nisab is never used. At or above means `net >= nisab`. | `nisab` (Dar al-Ifta, PDF p. 4) |
-| Hawl and rate | Starts at the nisab, assessed on the Hijri anniversary. A dip below the nisab does not reset it while eligible wealth remains; total depletion does. Below the nisab on the anniversary, nothing is due and a new hawl starts at the next crossing. 2.5% of the whole net amount. | `hawl` (p. 66), `hawl_explained` |
-| Gregorian hawl | Optional, chosen on the Zakat page and kept in the user's preferences (`zakat_hawl_calendar`). The anniversary falls on the same Gregorian date a year on, the rate is 2.577% (2.5 × 365 ÷ 354), and "the coming year" for deducting debts is a Gregorian year. Hijri at 2.5% stays the default. | `gregorian_hawl` (Egyptian Dar al-Ifta fatwa 19862; AAOIFI Shari'ah Standard 35) |
+| Hawl and rate | Starts at the nisab, assessed on the Hijri anniversary by default (see Gregorian hawl). A dip below the nisab does not reset it while eligible wealth remains; total depletion does. Below the nisab on the anniversary, nothing is due and a new hawl starts at the next crossing. 2.5% of the whole net amount (2.577% for a Gregorian hawl). | `hawl` (p. 66), `hawl_explained` |
+| Gregorian hawl | Optional, chosen on the Zakat page and kept in the user's preferences (`zakat_hawl_calendar`). The anniversary falls on the same Gregorian date a year on, the rate is 2.577% (2.5 × 365 ÷ 354), and "the coming year" for deducting debts is a Gregorian year. Hijri at 2.5% stays the default. The fatwa permits the Gregorian year when the Hijri year is difficult to apply because the wealth is only known from Gregorian-year accounts, such as a business budget; the app offers the choice to any user and does not check that condition. | `gregorian_hawl` (Egyptian Dar al-Ifta fatwa no. 8124, 15 November 2023, at `dar-alifta.org/ar/fatwa/details/19862`; AAOIFI Shari'ah Standard 35) |
 | Cash, gold, silver | Counted at their value on the date, other currencies at that date's rate. | `personal_assets` (p. 174) |
 | Trade goods | Counted at market value; the intention at purchase decides. | `trade_intent` (p. 78) |
 | Property | For resale: market value. Rental only: principal left out, rent counted once it is cash on the anniversary. | `real_estate` (p. 109), `buy_to_let` |
 | Shares | Trading: full value. Long term: 25% of market value, labelled an estimate. | `shares` (p. 89), `shares_proxy` (p. 114) |
 | Money owed to me | Outstanding principal counts every year; payable each year or deferred until collected. | `receivables` (p. 71) |
 | Difficult debts | Acknowledged debts count. Unrecoverable despite acknowledgment, or denied, are left out. A blank or distant date is not enough. | `bad_debts` (PDF p. 17) |
-| Money I owe | Credit cards in full. Loans: overdue principal plus principal due in the coming lunar year, each payment once. Private debts: the installments intended for the coming year. | `liabilities` (p. 168), `liabilities_summary` |
+| Money I owe | Credit cards in full. Loans: overdue principal plus principal due in the coming hawl year (Hijri or Gregorian), each payment once. Private debts: the installments intended for the coming year. | `liabilities` (p. 168), `liabilities_summary` |
 | Crypto | BTC, USDT, USDC, PAXG in full. ETH and SOL by intent (resale counts, network use does not). Anything else needs review. | `crypto`, `bitcoin` |
 | Gold price | Market data, not a ruling. Default: international spot. Override: a local 24K price entered with its date and source. | `gold_price_spot`, `gold_price_palestine` |
 | Calendar | Tabular Islamic calendar (engineering convention). | `calendar` |
@@ -56,8 +57,8 @@ under a new version supersedes the old row instead of overwriting it.
 | Other asset | Gold or silver → recorded value. "Money owed to me" → outstanding balance unless the debt is marked unrecoverable or denied. Anything else → not counted. |
 | Vehicle | Not counted (personal use). |
 | Credit card | Balance deducted in full. |
-| Loan | Overdue plus principal due within the coming lunar year, capped at the balance. Without a rate and term → missing data. |
-| Other liability | Monthly installment × months left in the lunar year, capped at the balance. Without an installment → missing data. |
+| Loan | Overdue plus principal due within the coming hawl year (Hijri or Gregorian), capped at the balance. Without a rate and term → missing data. |
+| Other liability | Monthly installment × months left in the coming hawl year (Hijri or Gregorian), capped at the balance. Without an installment → missing data. |
 
 Accounts are the ones the user includes in their finances
 (`Account.included_in_finances_for`), across active, disabled and archived
@@ -80,7 +81,7 @@ assets are valued by valuations rather than by the transactions in them, so
 the loan also records a valuation at the amount lent (`Zakat::ReceivableValue`).
 Net worth does not change. The account form records whether the borrower
 acknowledges the debt and whether its Zakat is paid every year or when
-collected; the drawer then splits the amount into "payable now" and "can wait
+collected; the breakdown page then splits the amount into "payable now" and "can wait
 until collected", or shows both options when no choice is recorded.
 Repayments are transfers back to a cash account; each
 lowers the valuation on its date and every later one by the same amount, and is
@@ -116,7 +117,10 @@ with history back to 1999. Rates are per troy ounce; the price per gram is
 Past anniversary results are stored in `zakat_anniversaries` with a snapshot
 of the breakdown. If a later edit (a backdated transaction, a new gold price)
 changes a past result, the old row is marked superseded and the new one is
-stored, so the history of what the user was told is kept.
+stored, so the history of what the user was told is kept. Each recording also
+supersedes current rows on dates the calculation no longer reaches, such as
+the old dates after the user switches between the Hijri and Gregorian hawl;
+the Zakat page the switch returns to queues that recording.
 
 ## "First observed above nisab"
 
@@ -137,7 +141,7 @@ that day. The period changes only what is displayed, never the result.
 
 Arabic is offered as an app language (Settings → Preferences). The Zakat
 pages are fully translated; the rest of the app falls back to English where it
-has no Arabic yet. In Arabic the Zakat page, drawer and modals use
+has no Arabic yet. In Arabic the Zakat page, breakdown page and modals use
 `dir="rtl"`; amounts and dates are wrapped in `<bdi dir="ltr">` so they keep
 their order.
 
@@ -218,7 +222,7 @@ Everything is scoped to `Current.user` and their family; modals that write
 - Overdue amounts are only known for loans with a rate and term (amortizable).
 - The tabular calendar can differ by a day from Umm al-Qura or local sighting.
 - Silver is not used as an alternative nisab.
-- The navigation item is desktop-only, like other preview pages.
+- On the phone, Zakat is in the user menu rather than the bottom navigation.
 - PAXG recorded both as a crypto holding and as a gold asset is counted twice;
   record it once.
 - Zakat already paid is not tracked, so deferred amounts are not reduced by

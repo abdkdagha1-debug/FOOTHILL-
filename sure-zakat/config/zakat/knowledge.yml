@@ -80,18 +80,18 @@ entries:
       en: Egyptian Dar al-Ifta
       ar: دار الإفتاء المصرية
     title:
-      en: Paying Zakat by the solar (Gregorian) year, fatwa 19862
-      ar: حكم إخراج الزكاة بناء على الحول الشمسي (السنة الميلادية)، الفتوى 19862
+      en: Paying Zakat by the solar (Gregorian) year, fatwa 8124
+      ar: حكم إخراج الزكاة بناء على الحول الشمسي (السنة الميلادية)، الفتوى 8124
     url: https://www.dar-alifta.org/ar/fatwa/details/19862
     locator:
-      en: fatwa 19862
-      ar: الفتوى رقم 19862
+      en: fatwa no. 8124, 15 November 2023
+      ar: الفتوى رقم 8124، 15 نوفمبر 2023
     aliases:
       en: [gregorian, solar year, calendar year, 2.577, miladi]
       ar: [ميلادي, الميلادي, شمسي, الشمسية, السنة الميلادية, 2.577]
     summary:
-      en: The hawl is lunar by default. Someone who keeps their accounts by the Gregorian year may assess Zakat on it instead, raising the rate to 2.577% (2.5 × 365 ÷ 354) for the eleven extra days. AAOIFI Shari'ah Standard 35 sets the same rate.
-      ar: الأصل أن الحول قمري. ومن ضبط حساباته بالسنة الميلادية جاز له إخراج الزكاة عليها مع رفع النسبة إلى 2.577% (2.5 × 365 ÷ 354) مقابل الأيام الأحد عشر الزائدة. وبالنسبة نفسها أخذ معيار هيئة المحاسبة والمراجعة (AAOIFI) الشرعي رقم 35.
+      en: The hawl is lunar by default. When assessing Zakat by the Hijri year is difficult because the wealth is only known from accounts kept by the Gregorian year, such as a business budget, Zakat may be assessed on that year instead, raising the rate to 2.577% (2.5 × 365 ÷ 354) for the eleven extra days. AAOIFI Shari'ah Standard 35 sets the same rate.
+      ar: الأصل أن الحول قمري. فإذا تعسّر حساب الزكاة بالعام الهجري لأن قدر المال لا يتضح إلا من حسابات تُضبط بالسنة الميلادية، كميزانية مؤسسة تجارية، جاز إخراج الزكاة عليها مع رفع النسبة إلى 2.577% (2.5 × 365 ÷ 354) مقابل الأيام الأحد عشر الزائدة. وبالنسبة نفسها أخذ معيار هيئة المحاسبة والمراجعة (AAOIFI) الشرعي رقم 35.
 
   - id: personal_assets
     kind: ruling
