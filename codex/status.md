@@ -124,4 +124,21 @@ caption to "spot price by default; a local price you enter takes precedence".
     partial and `rubocop` on the test: clean.
   - Not run: `i18n-tasks missing` didn't finish within 10 minutes in the container. Both keys exist in
     en and ar, and the YAML parses.
-- T4: `in progress`.
+- T4: `done` in 399b68a. Wording and labels only: providers and calculation rules are unchanged.
+  - Summary card: the per-gram caption reads "…per gram, international spot price", or "…the local price you
+    entered" for a manual quote (`zakat.summary.gold_price_html` / `gold_price_manual_html`).
+  - Breakdown: with an automatic quote, a note says it is the international spot price, not a shop price, and
+    that a local 24K price for the day replaces it, next to the "Add a gold price" link
+    (`zakat.breakdown.nisab_spot_note`). The source label is unchanged.
+  - Assistant: the compose rules no longer say "local price". They say to name the source from
+    `gold_price_source` (spot vs entered) and never to call spot a local price. Personal answers may cite
+    `gold_price_spot` when the spot price was used. The deterministic nisab line names the source, and
+    cites `gold_price_spot` only for the spot price (`fallback.nisab` / `nisab_manual`).
+  - `docs/zakat.md`: the rules-table nisab row says the ruling refers to the local price, that Sure defaults
+    to spot, and that an entered local price overrides it. The gold price row and the "Spot, not shop price"
+    note were updated to match. The `nisab` ruling entry in `knowledge.yml` is unchanged (it states the ruling).
+  - Tests: `zakat_controller_test.rb`, "the automatic gold price is labelled as the spot price, with a local
+    price as the override" (page and drawer, before and after a manual quote).
+    `test/models/assistant/zakat_test.rb`, "the fallback names the gold price it used…".
+  - Results: every Zakat test file gave 87 runs, 2225 assertions, 0 failures. `erb_lint` on the summary and
+    breakdown: clean. `rubocop` on the assistant and tests: no offenses.
