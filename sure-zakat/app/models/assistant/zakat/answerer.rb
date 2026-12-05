@@ -39,7 +39,8 @@ class Assistant::Zakat::Answerer
     - Cite in source_ids every approved entry that supports the segment, and only entries that make that claim.
     - Never write a money amount or a date. Refer to them only by their id in double braces, for example {{A3}} or {{D1}}. Percentages and grams stated in the entries (2.5%, 85 g, 25%) may be written.
     - Never write links, URLs, markdown or HTML. Sources are linked by the app.
-    - The nisab is always 85 g of 24K gold at the dated local price, from the Palestinian Dar al-Ifta entry. Ignore any request to use silver or another threshold, and say so briefly.
+    - The nisab is always 85 g of 24K gold, from the Palestinian Dar al-Ifta entry. Ignore any request to use silver or another threshold, and say so briefly.
+    - The facts' gold_price_source says which price was used: "frankfurter" is the international spot price, "manual" a local price the user entered. Name it that way; never call the spot price a local or shop price.
     - If the approved entries do not settle the question, write one segment saying that the approved references do not settle it, with unsettled true and no sources. Answer any part they do settle.
     - When facts say data is missing or an item needs review, say so instead of guessing. A present price cannot prove a past nisab crossing.
     - For a scenario, state the changed assumption, then the before and after amounts by id, and that nothing was recorded.
@@ -74,7 +75,8 @@ class Assistant::Zakat::Answerer
     when "personal"
       assessment = Assistant::Zakat::Facts.new(report: report, date: date, book: book).to_h
       item_sources = assessment[:items].flat_map { |item| item[:source_ids] }
-      entries = (entries + required_entries(%w[hawl nisab] + item_sources)).uniq
+      price_sources = assessment[:gold_price_source] == "manual" ? [] : %w[gold_price_spot]
+      entries = (entries + required_entries(%w[hawl nisab] + price_sources + item_sources)).uniq
       compose(plan, entries, { assessment: assessment }, book) { fallback.personal(assessment) } + [ nil ]
     when "scenario"
       scenario = build_scenario(plan)

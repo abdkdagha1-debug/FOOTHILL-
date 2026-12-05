@@ -19,8 +19,9 @@ class Assistant::Zakat::Fallback
   def personal(facts)
     segments = [ status_segment(facts) ]
     if facts[:nisab]
-      segments << { "text" => t("nisab", nisab: ph(facts[:nisab]), price: ph(facts[:gold_price_per_gram])),
-                    "source_ids" => %w[nisab gold_price_spot] }
+      manual = facts[:gold_price_source] == "manual"
+      segments << { "text" => t(manual ? "nisab_manual" : "nisab", nisab: ph(facts[:nisab]), price: ph(facts[:gold_price_per_gram])),
+                    "source_ids" => manual ? %w[nisab] : %w[nisab gold_price_spot] }
     end
     segments << payment_segment(facts[:payment]) if facts.dig(:payment, :deferred)
     segments << undecided_segment(facts[:payment]) if facts.dig(:payment, :undecided_receivables_zakat)

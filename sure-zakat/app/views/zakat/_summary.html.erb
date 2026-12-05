@@ -48,7 +48,7 @@
       </dt>
       <dd class="text-lg font-medium text-primary"><%= zakat_money(nisab, currency) %></dd>
       <% if quote %>
-        <dd class="text-xs text-secondary"><%= t(".gold_price_html", price: zakat_money(quote.price_per_gram, quote.currency)) %></dd>
+        <dd class="text-xs text-secondary"><%= t(quote.manual? ? ".gold_price_manual_html" : ".gold_price_html", price: zakat_money(quote.price_per_gram, quote.currency)) %></dd>
       <% end %>
     </div>
     <div class="space-y-1">

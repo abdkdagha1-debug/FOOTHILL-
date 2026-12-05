@@ -144,6 +144,19 @@ class Assistant::ZakatTest < ActiveSupport::TestCase
     assert_equal 1, llm.calls.size
   end
 
+  test "the fallback names the gold price it used and cites the spot source only for the spot price" do
+    fallback = Assistant::Zakat::Fallback.new(locale: :en)
+    facts = { status: "due", complete: true, nisab: "A1", gold_price_per_gram: "A2", items: [] }
+
+    spot = fallback.personal(facts.merge(gold_price_source: "frankfurter"))["segments"].second
+    assert_includes spot["text"], "the international spot price"
+    assert_equal %w[nisab gold_price_spot], spot["source_ids"]
+
+    manual = fallback.personal(facts.merge(gold_price_source: "manual"))["segments"].second
+    assert_includes manual["text"], "the local price you entered"
+    assert_equal %w[nisab], manual["source_ids"]
+  end
+
   test "a provider error leaves no half answer and shows the retry state" do
     llm = FakeLlm.new("zakat_plan" => Provider::Anthropic::Error.new("overloaded"))
     Assistant::Zakat.any_instance.stubs(:llm).returns(llm)

@@ -132,7 +132,8 @@ ar:
       net_wealth_on_html: "صافي المال الزكوي في %{date}"
       nisab: النصاب (85 غرام ذهب)
       nisab_on_html: "النصاب (85 غرام ذهب) في %{date}"
-      gold_price_html: '%{price} للغرام'
+      gold_price_html: '%{price} للغرام، السعر العالمي الفوري'
+      gold_price_manual_html: '%{price} للغرام، السعر المحلي الذي أدخلته'
       hawl: بداية الحول
       anniversary_html: تمام الحول %{date}
       no_hawl: دون النصاب
@@ -155,6 +156,7 @@ ar:
       two_and_half_percent: الزكاة (2.5%)
       nisab_explanation_html: 'النصاب: %{grams} غرام × %{price} للغرام في %{date} (%{source}).'
       nisab_conversion_html: محوّل من %{from} إلى %{to} بسعر %{rate}.
+      nisab_spot_note: هذا هو السعر العالمي الفوري، وليس سعر محلات الذهب. إذا أدخلت سعرًا محليًا لعيار 24 لهذا اليوم يحلّ محله.
       nisab_missing: لا يوجد سعر ذهب في هذا التاريخ أو قبله بقليل، فالنصاب غير معروف.
       add_gold_price: إضافة سعر ذهب
       hawl_html: بدأ الحول %{start}، وتمامه %{anniversary}.
@@ -187,7 +189,8 @@ ar:
         trade_property: عقار للبيع
       fallback:
         not_settled: المراجع المعتمدة لا تحسم هذه الحالة.
-        nisab: 'النصاب %{nisab}: قيمة 85 غرامًا من الذهب عيار 24 بسعر %{price} للغرام.'
+        nisab: 'النصاب %{nisab}: قيمة 85 غرامًا من الذهب عيار 24 بسعر %{price} للغرام، وهو السعر العالمي الفوري.'
+        nisab_manual: 'النصاب %{nisab}: قيمة 85 غرامًا من الذهب عيار 24 بسعر %{price} للغرام، وهو السعر المحلي الذي أدخلته.'
         payment: منها %{deferred} عن الدين الذي لك ويمكن تأجيلها حتى تقبضه، و%{now} مستحقة الآن.
         review: بعض البنود تحتاج مراجعة وتُحسب صفرًا حتى تحدد حكمها.
         status:

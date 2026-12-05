@@ -27,7 +27,7 @@ assistant all cite from it, never from generated text.
 
 | Rule | Behaviour | Entry |
 | --- | --- | --- |
-| Nisab | 85 g × the dated local 24K price per gram. The only threshold; a silver nisab is never used. At or above means `net >= nisab`. | `nisab` (Dar al-Ifta, PDF p. 4) |
+| Nisab | 85 g × the 24K price per gram on the date. The ruling refers to the local price; by default Sure uses the international spot price (see [Gold price](#gold-price)), and a dated local 24K price the family enters replaces it for that day. The only threshold; a silver nisab is never used. At or above means `net >= nisab`. | `nisab` (Dar al-Ifta, PDF p. 4) |
 | Hawl and rate | Starts at the nisab, assessed on the Hijri anniversary. A dip below the nisab does not reset it while eligible wealth remains; total depletion does. Below the nisab on the anniversary, nothing is due and a new hawl starts at the next crossing. 2.5% of the whole net amount. | `hawl` (p. 66), `hawl_explained` |
 | Cash, gold, silver | Counted at their value on the date, other currencies at that date's rate. | `personal_assets` (p. 174) |
 | Trade goods | Counted at market value; the intention at purchase decides. | `trade_intent` (p. 78) |
@@ -37,7 +37,7 @@ assistant all cite from it, never from generated text.
 | Difficult debts | Acknowledged debts count. Unrecoverable despite acknowledgment, or denied, are left out. A blank or distant date is not enough. | `bad_debts` (PDF p. 17) |
 | Money I owe | Credit cards in full. Loans: overdue principal plus principal due in the coming lunar year, each payment once. Private debts: the installments intended for the coming year. | `liabilities` (p. 168), `liabilities_summary` |
 | Crypto | BTC, USDT, USDC, PAXG in full. ETH and SOL by intent (resale counts, network use does not). Anything else needs review. | `crypto`, `bitcoin` |
-| Gold price | Market data, not a ruling. | `gold_price_spot`, `gold_price_palestine` |
+| Gold price | Market data, not a ruling. Default: international spot. Override: a local 24K price entered with its date and source. | `gold_price_spot`, `gold_price_palestine` |
 | Calendar | Tabular Islamic calendar (engineering convention). | `calendar` |
 
 `policy_version` in the knowledge file names the policy. Each stored
@@ -98,10 +98,12 @@ with history back to 1999. Rates are per troy ounce; the price per gram is
 `rate / 31.1034768`. Prices are stored in `gold_prices` per day and currency
 (ILS and every family currency).
 
-- **Spot, not shop price.** Frankfurter gives the international spot price.
-  Local gold-market prices include making charges and can be higher. A user can
-  enter a manual 24K price per gram with a source; it overrides the automatic
-  price for that day, for their family only.
+- **Spot, not shop price.** Frankfurter gives the international spot price, and
+  the page labels it that way (summary card, breakdown, assistant). Local
+  gold-market prices include making charges and are usually higher, so the
+  default nisab can be lower than one priced locally. A user can enter a manual
+  24K price per gram with a source; it overrides the automatic price for that
+  day, for their family only, and is labelled as the local price they entered.
 - **Stale quotes.** A quote is used for up to 4 days after its date (weekends
   and holidays). Beyond that the nisab for the day is unknown and the result is
   "Missing information" rather than a guess.

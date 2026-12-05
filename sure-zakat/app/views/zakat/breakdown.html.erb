@@ -42,6 +42,10 @@
               <%= t(".nisab_conversion_html", rate: zakat_ltr(nisab[:rate].round(4).to_s), from: quote.currency, to: currency) %>
             <% end %>
           </p>
+          <% unless quote.manual? %>
+            <p class="text-xs text-secondary"><%= t(".nisab_spot_note") %></p>
+            <%= render DS::Link.new(text: t(".add_gold_price"), variant: :default, href: new_zakat_gold_price_path(quoted_on: @date), frame: :modal, class: "text-xs") %>
+          <% end %>
         <% else %>
           <p class="text-xs text-destructive"><%= t(".nisab_missing") %></p>
           <%= render DS::Link.new(text: t(".add_gold_price"), variant: :default, href: new_zakat_gold_price_path(quoted_on: @date), frame: :modal, class: "text-xs") %>

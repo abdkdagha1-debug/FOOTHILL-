@@ -90,6 +90,27 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, Money.new(anniversary.net, "USD").format
   end
 
+  test "the automatic gold price is labelled as the spot price, with a local price as the override" do
+    get zakat_url
+    assert_includes response.body, "per gram, international spot price"
+
+    get breakdown_zakat_url
+    assert_includes response.body, "This is the international spot price, not a local shop price."
+    assert_select "a[href^='#{new_zakat_gold_price_path}']"
+    assert_includes response.body, "Frankfurter (spot gold, XAU)"
+
+    @family.gold_prices.create!(source: "manual", source_reference: "Hebron gold market", quoted_on: zakat_report.assessment_date,
+                                currency: "USD", karat: 24, price_per_gram: 110, retrieved_at: Time.current)
+
+    get zakat_url
+    assert_includes response.body, "per gram, the local price you entered"
+    assert_not_includes response.body, "international spot price"
+
+    get breakdown_zakat_url
+    assert_includes response.body, "Hebron gold market"
+    assert_not_includes response.body, "This is the international spot price"
+  end
+
   test "timeline filters change only what is shown, never the result" do
     get zakat_url
     summary = response.body[/Net zakatable wealth.*?Nisab/m]

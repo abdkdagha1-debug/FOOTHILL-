@@ -128,7 +128,8 @@ en:
       net_wealth_on_html: "Net zakatable wealth on %{date}"
       nisab: Nisab (85 g of gold)
       nisab_on_html: "Nisab (85 g of gold) on %{date}"
-      gold_price_html: '%{price} per gram'
+      gold_price_html: '%{price} per gram, international spot price'
+      gold_price_manual_html: '%{price} per gram, the local price you entered'
       hawl: Hawl started
       anniversary_html: Anniversary %{date}
       no_hawl: Below the nisab
@@ -151,6 +152,7 @@ en:
       two_and_half_percent: Zakat (2.5%)
       nisab_explanation_html: 'Nisab: %{grams} g × %{price} per gram on %{date} (%{source}).'
       nisab_conversion_html: Converted from %{from} to %{to} at %{rate}.
+      nisab_spot_note: This is the international spot price, not a local shop price. A local 24K price you enter for this day replaces it.
       nisab_missing: No gold price on or shortly before this date, so the nisab is unknown.
       add_gold_price: Add a gold price
       hawl_html: Hawl started %{start}; anniversary %{anniversary}.
@@ -183,7 +185,8 @@ en:
         trade_property: Property for sale
       fallback:
         not_settled: The approved references do not settle this case.
-        nisab: 'The nisab is %{nisab}: 85 g of 24K gold at %{price} per gram.'
+        nisab: 'The nisab is %{nisab}: 85 g of 24K gold at %{price} per gram, the international spot price.'
+        nisab_manual: 'The nisab is %{nisab}: 85 g of 24K gold at %{price} per gram, the local price you entered.'
         payment: Of this, %{deferred} is on money owed to you and can wait until it is collected; %{now} is payable now.
         review: Some items need review and count as zero until you decide them.
         status:
