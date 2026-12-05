@@ -98,4 +98,16 @@ caption to "spot price by default; a local price you enter takes precedence".
 
 ## T2-T4
 
-- T2: `in progress`. T3, T4: queued, in that order.
+- T2: `done` in 02cf67c.
+  - Change: `app/models/zakat/rules.rb`. `crypto_codes(account, date)` now reads the positive holdings
+    (`qty > 0`) of the latest snapshot on or before the date, from one query per wallet. Intent and
+    mixed-wallet rules are unchanged.
+  - Tests: two new cases in `test/models/zakat/policy_test.rb`. (1) SOL on 2024-01-01 with a zero-quantity
+    SOL row and BTC today: today BTC is counted, while 2024-01-01 and 2024-01-31 follow the SOL rule
+    (`crypto_intent_unknown`). (2) A date before the first snapshot falls back to the intent
+    (`crypto_resale`), and a wallet with no holdings follows its intent (`crypto_network_use`).
+  - Before the fix: `PARALLEL_WORKERS=1 bin/rails test test/models/zakat/policy_test.rb` gave 13 runs,
+    2 failures (both new tests).
+  - After the fix: `PARALLEL_WORKERS=1 bin/rails test` over every Zakat test file gave 84 runs,
+    2185 assertions, 0 failures. `bin/rubocop` on both files: no offenses.
+- T3: `in progress`. T4: queued.
