@@ -125,7 +125,9 @@ en:
       estimate_on_html: At the anniversary on %{date}, if your wealth stays the same
       missing: Some accounts are missing information. See how it was calculated.
       net_wealth: Net zakatable wealth
+      net_wealth_on_html: "Net zakatable wealth on %{date}"
       nisab: Nisab (85 g of gold)
+      nisab_on_html: "Nisab (85 g of gold) on %{date}"
       gold_price_html: '%{price} per gram'
       hawl: Hawl started
       anniversary_html: Anniversary %{date}

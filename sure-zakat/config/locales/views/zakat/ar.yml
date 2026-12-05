@@ -129,7 +129,9 @@ ar:
       estimate_on_html: عند تمام الحول في %{date}، إن بقي المال كما هو
       missing: بعض الحسابات تنقصها معلومات. شاهد كيف انحسب المبلغ.
       net_wealth: صافي المال الزكوي
+      net_wealth_on_html: "صافي المال الزكوي في %{date}"
       nisab: النصاب (85 غرام ذهب)
+      nisab_on_html: "النصاب (85 غرام ذهب) في %{date}"
       gold_price_html: '%{price} للغرام'
       hawl: بداية الحول
       anniversary_html: تمام الحول %{date}

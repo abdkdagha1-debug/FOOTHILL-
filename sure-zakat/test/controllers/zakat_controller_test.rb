@@ -67,6 +67,29 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, Zakat::Knowledge.policy_version
   end
 
+  test "a due Zakat sits beside the wealth and nisab of its own anniversary" do
+    balances!(@cash, Date.current => 50_000)
+    report = zakat_report
+    anniversary = report.due_anniversary
+    assert anniversary, "the setup should leave a completed hawl with Zakat due"
+
+    get zakat_url
+
+    card = response.body[/Zakat due.*?Hawl started/m]
+    assert_includes card, Money.new(anniversary.zakat_due, "USD").format
+    assert_includes card, Money.new(anniversary.net, "USD").format
+    assert_includes card, Money.new(anniversary.nisab, "USD").format
+    shown_date = card[/Due since the anniversary on <bdi dir="ltr">(.*?)<\/bdi>/, 1]
+    assert_includes card, %(Net zakatable wealth on <bdi dir="ltr">#{shown_date}</bdi>)
+    assert_includes card, %(Nisab (85 g of gold) on <bdi dir="ltr">#{shown_date}</bdi>)
+    assert_not_includes card, Money.new(50_000, "USD").format
+    assert_equal anniversary.zakat_due, (anniversary.net * Zakat::Rules::ZAKAT_RATE).round(2)
+
+    get breakdown_zakat_url
+    assert_includes response.body, Money.new(anniversary.zakat_due, "USD").format
+    assert_includes response.body, Money.new(anniversary.net, "USD").format
+  end
+
   test "timeline filters change only what is shown, never the result" do
     get zakat_url
     summary = response.body[/Net zakatable wealth.*?Nisab/m]

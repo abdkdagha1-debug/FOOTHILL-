@@ -2,7 +2,11 @@
 <% currency = report.currency %>
 <% status = report.status %>
 <% anniversary = report.due_anniversary %>
-<% quote = report.nisab_details_on(report.as_of)&.dig(:quote) %>
+<%# A due Zakat is shown with the wealth and nisab of the anniversary it was assessed on. %>
+<% figures_on = anniversary&.anniversary_on %>
+<% net_wealth = anniversary ? anniversary.net : report.net_wealth %>
+<% nisab = anniversary ? anniversary.nisab : report.nisab %>
+<% quote = report.nisab_details_on(figures_on || report.as_of)&.dig(:quote) %>
 
 <%= render DS::Card.new(class: "gap-6") do %>
   <div class="space-y-1">
@@ -33,12 +37,16 @@
 
   <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-primary pt-4">
     <div class="space-y-1">
-      <dt class="text-sm text-secondary"><%= t(".net_wealth") %></dt>
-      <dd class="text-lg font-medium text-primary"><%= zakat_money(report.net_wealth, currency) %></dd>
+      <dt class="text-sm text-secondary">
+        <%= figures_on ? t(".net_wealth_on_html", date: zakat_date(figures_on)) : t(".net_wealth") %>
+      </dt>
+      <dd class="text-lg font-medium text-primary"><%= zakat_money(net_wealth, currency) %></dd>
     </div>
     <div class="space-y-1">
-      <dt class="text-sm text-secondary"><%= t(".nisab") %></dt>
-      <dd class="text-lg font-medium text-primary"><%= zakat_money(report.nisab, currency) %></dd>
+      <dt class="text-sm text-secondary">
+        <%= figures_on ? t(".nisab_on_html", date: zakat_date(figures_on)) : t(".nisab") %>
+      </dt>
+      <dd class="text-lg font-medium text-primary"><%= zakat_money(nisab, currency) %></dd>
       <% if quote %>
         <dd class="text-xs text-secondary"><%= t(".gold_price_html", price: zakat_money(quote.price_per_gram, quote.currency)) %></dd>
       <% end %>
