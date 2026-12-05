@@ -31,28 +31,29 @@ class Zakat::Report
 
   # Changes whenever any record the daily history reads is added, changed or
   # removed: the accounts and their details, balances, entries and transfers,
-  # holdings, intents, exchange rates and gold prices, or the policy and date.
-  # Amounts are summed too (weighted by date), so a bulk update that skips
-  # updated_at still changes it.
+  # holdings and their securities, intents, exchange rates and gold prices, or
+  # the policy and date. Each table contributes a digest of the full content of
+  # its rows, so an update that skips updated_at, or two that offset each
+  # other, still changes it.
   def history_fingerprint
     ids = ledger.account_ids.sort
     currencies = (ledger.accounts.map(&:currency) + [ family.currency, Zakat::Ledger::NISAB_REFERENCE_CURRENCY ]).uniq
-    stamp = Arel.sql("MAX(updated_at), COUNT(*)")
-    accountables = ledger.accounts.group_by(&:accountable_type).map do |type, accounts|
-      [ type, type.constantize.where(id: accounts.map(&:accountable_id)).pick(stamp) ]
+    holdings = Holding.where(account_id: ids)
+    accountables = ledger.accounts.group_by(&:accountable_type).sort_by(&:first).map do |type, accounts|
+      [ type, row_digest(type.constantize.where(id: accounts.map(&:accountable_id))) ]
     end
 
     parts = [
-      Zakat::Knowledge.policy_version, as_of, family.id, family.currency, ids,
-      Account.where(id: ids).pick(stamp),
-      accountables.sort_by(&:first),
-      Balance.where(account_id: ids).pick(Arel.sql("MAX(updated_at), COUNT(*), SUM(end_balance), SUM(end_balance * (date - DATE '2000-01-01'))")),
-      Entry.where(account_id: ids).pick(Arel.sql("MAX(updated_at), COUNT(*), SUM(amount), SUM(amount * (date - DATE '2000-01-01'))")),
-      Transfer.pick(stamp),
-      Holding.where(account_id: ids).pick(Arel.sql("MAX(updated_at), COUNT(*), SUM(qty * (date - DATE '2000-01-01'))")),
-      Zakat::HoldingIntent.where(account_id: ids).pick(stamp),
-      ExchangeRate.where(from_currency: currencies).or(ExchangeRate.where(to_currency: currencies)).maximum(:updated_at),
-      GoldPrice.visible_to(family).pick(stamp)
+      Zakat::Knowledge.policy_version, as_of, family.id, family.currency, ids, accountables,
+      row_digest(Account.where(id: ids)),
+      row_digest(Balance.where(account_id: ids)),
+      row_digest(Entry.where(account_id: ids)),
+      row_digest(Transfer.all),
+      row_digest(holdings),
+      row_digest(Security.where(id: holdings.select(:security_id))),
+      row_digest(Zakat::HoldingIntent.where(account_id: ids)),
+      row_digest(ExchangeRate.where(from_currency: currencies).or(ExchangeRate.where(to_currency: currencies))),
+      row_digest(GoldPrice.visible_to(family))
     ]
     Digest::SHA256.hexdigest(parts.to_json)
   end
@@ -201,6 +202,12 @@ class Zakat::Report
   end
 
   private
+    # Row count and the sum of a 64-bit hash of each whole row as text.
+    def row_digest(relation)
+      table = relation.klass.quoted_table_name
+      relation.pick(Arel.sql("COUNT(*), SUM(hashtextextended(#{table}::text, 0)::numeric)"))
+    end
+
     def breakdown_snapshot(date)
       items_on(date).map do |item|
         {

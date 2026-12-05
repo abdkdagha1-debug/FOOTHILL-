@@ -209,3 +209,26 @@ caption to "spot price by default; a local price you enter takes precedence".
     `erb_lint` (3 views): clean. `biome` on the chart controller: clean.
   - Local only: the demo user `user@example.com` was made super admin in the dev database so the Anthropic key
     can be entered from Settings → Self-Hosting. No code change for that.
+
+## T6: Prevent stale Zakat history after offsetting data changes
+
+- `done` in this commit.
+  - Cause: `history_fingerprint` keyed the cache on `MAX(updated_at)`, row counts and amount sums. Two `update_all`
+    calls that move the same amount between accounts on the same date leave all of those unchanged, so the
+    cached history kept the old category totals.
+  - Regression test (`test/models/zakat/history_cache_test.rb`): cash 10,000 and a trade investment 5,000; 1,000 is
+    moved with `update_all` on both balance rows. On `d69ab6b` it failed (`Expected: 9000, Actual: 10000`), as did
+    a second test for a bulk gold price update. Both pass now.
+  - Fix: every input table now contributes `COUNT(*)` and `SUM(hashtextextended(<row>::text, 0))` over the full
+    row: accounts, their accountables, balances, entries, transfers, holdings, the holdings' securities (tickers
+    decide crypto rules), holding intents, exchange rates for the family's currencies, and visible gold prices.
+    Any change to any column of any row, with or without `updated_at`, changes the key. Family, account ids,
+    policy version and date stay in the key; the cache stays bounded (32, LRU) and stores frozen days.
+  - Performance trade-off: the fingerprint costs ~214 ms on the demo family (31 accounts, history from 2011).
+    Warm requests (curl, dev): `/zakat` ~1.2 s → ~1.5 s, `/zakat/breakdown` ~1.6 s → ~1.9 s. Uncached it was
+    3.3-4.7 s and 2.6 s.
+  - Commands: `PARALLEL_WORKERS=1 bin/rails test test/controllers/zakat_controller_test.rb test/models/zakat
+    test/models/assistant/zakat_test.rb test/controllers/portfolios_controller_test.rb
+    test/controllers/chats_controller_test.rb test/controllers/messages_controller_test.rb`: 155 runs, 2554
+    assertions, 0 failures, 0 errors. `bin/rubocop` on both files: no offenses. These chat and message tests
+    stub the provider, so they passed without a token.
