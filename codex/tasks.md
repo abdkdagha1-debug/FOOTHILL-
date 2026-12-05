@@ -60,3 +60,7 @@ Requested by the project owner. Execute `prompts.md` P5, including its scope and
 ## T6: Prevent stale Zakat history after offsetting data changes
 
 Requested by the project owner after independent testing of `d69ab6b`. Execute `prompts.md` P6, including its regression test, cache correctness review, performance check, and reporting criteria. Prioritize correct financial figures over keeping the cross-request speedup. Respect the limits above.
+
+## T7: Reconcile stored anniversaries after changing the hawl calendar
+
+Execute `prompts.md` P7. An independent test reproduced stale `current` anniversary rows after switching Hijri to Gregorian in `b62e12b`. Preserve superseded history and fix the current records without a migration. Respect the limits above.
