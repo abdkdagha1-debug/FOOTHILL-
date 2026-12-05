@@ -396,3 +396,16 @@ the demo, and changes no calculation. Please queue a task with the chosen option
     test/controllers/portfolios_controller_test.rb test/i18n_test.rb`: 879 runs, 6651 assertions, 0 failures, 0 errors
     (4 skips, existing). rubocop (29 files), erb_lint (app/views/zakat): clean. Checked in the browser (ar, 1400 px):
     picker "2026", hawl 28-03-2025 → 17-03-2026, Zakat $2,999.39, pay button and form.
+
+## Owner request: list years with no completed hawl as zero Zakat (no task number)
+
+- `done` in this commit. The card's year picker now also lists each year between the first and last hawl in which no
+  hawl completed ("2021 · no Zakat"), in order with the hawls. Picking one (`period=year-<year>`) opens a card with
+  $0.00, "No hawl reached its anniversary in <year>, so no Zakat was due for that year", the net wealth and nisab on
+  31 December (or today), and the hawl running at that date if any; the chart shows that calendar year. No
+  calculation changed.
+  - Tests: helper test for the option list (hawls by completion year, newest first, gap years, current hawl) and a
+    controller test for the gap-year card. `PARALLEL_WORKERS=1 bin/rails test test/controllers/zakat_controller_test.rb
+    test/helpers/zakat_helper_test.rb test/models/zakat test/i18n_test.rb`: 117 runs, 2881 assertions, 0 failures,
+    0 errors (4 skips, existing). rubocop and erb_lint: clean. Checked on the demo data: 2021 shows $0.00, net
+    −$91,210.80 against a nisab of $4,936.66.

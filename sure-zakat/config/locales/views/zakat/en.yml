@@ -163,6 +163,10 @@ en:
       pay: I paid this Zakat
       paid_html: Paid %{amount} on %{date} from %{account}
       assessed_on_html: Assessed at the anniversary on %{date}, at %{rate}
+      gap:
+        option: '%{year} · no Zakat'
+        title: No hawl completed in %{year}
+        explanation: No hawl reached its anniversary in %{year}, so no Zakat was due for that year.
       hawl_nav:
         previous: Previous hawl
         next: Next hawl

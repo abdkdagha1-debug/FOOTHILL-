@@ -170,6 +170,14 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert points.first["date"] >= hawl.started_on.iso8601
   end
 
+  test "a year with no completed hawl opens with no Zakat and that year's chart" do
+    get zakat_url(period: "year-2020")
+
+    assert_response :success
+    assert_select "[data-testid='zakat-gap-year']", text: /#{Regexp.escape(Money.new(0, "USD").format)}.*No hawl reached its anniversary in 2020/m
+    assert_select "[data-testid='zakat-hawl-year'] button", text: /2020/
+  end
+
   test "paying a hawl's Zakat records one expense from the chosen cash account and marks the hawl paid" do
     hawl = zakat_report.hawls.find { |candidate| candidate.completed && candidate.status == Zakat::Report::STATUS_DUE }
     params = { zakat_payment: { account_id: @cash.id, amount: hawl.zakat_due, paid_on: hawl.ends_on, idempotency_key: SecureRandom.uuid } }

@@ -167,6 +167,10 @@ ar:
       pay: دفعت هذه الزكاة
       paid_html: دُفعت %{amount} في %{date} من %{account}
       assessed_on_html: حُسبت يوم تمام الحول في %{date}، بنسبة %{rate}
+      gap:
+        option: '%{year} · لا زكاة'
+        title: لم يتم أي حول في %{year}
+        explanation: لم يبلغ أي حول تمامه في %{year}، فلا زكاة عن هذه السنة.
       hawl_nav:
         previous: الحول السابق
         next: الحول التالي

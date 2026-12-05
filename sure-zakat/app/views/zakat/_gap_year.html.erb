@@ -1,0 +1,41 @@
+<%# locals: (report:, year:) %>
+<%# A year in which no hawl completed: no Zakat for it, with the position at its end. %>
+<% currency = report.currency %>
+<% year_end = [ Date.new(year, 12, 31), report.as_of ].min %>
+<% day = report.calculator.day_on(year_end) %>
+<% running = report.hawls.find { |hawl| hawl.started_on <= year_end && hawl.ends_on > year_end } %>
+<% options = zakat_hawl_options(report.hawls) %>
+<% options += [ [ "year-#{year}", t("zakat.summary.gap.option", year: year) ] ] if options.none? { |key, _| key == "year-#{year}" } %>
+
+<%= render DS::Card.new(class: "gap-6", data: { testid: "zakat-summary" }) do %>
+  <div class="flex flex-col items-center gap-1 bg-container-inset rounded-lg p-2" data-testid="zakat-hawl-year">
+    <p class="text-sm text-secondary"><%= t("zakat.summary.gap.title", year: year) %></p>
+    <%= render UI::PeriodPicker.new(selected: "year-#{year}", url: zakat_path, placement: "bottom", options: options) %>
+  </div>
+
+  <div class="space-y-1" data-testid="zakat-gap-year">
+    <p class="text-sm text-secondary"><%= t("zakat.summary.headline.below_nisab") %></p>
+    <p class="text-3xl font-medium text-primary"><%= zakat_money(0, currency) %></p>
+    <p class="text-sm text-secondary"><%= t("zakat.summary.gap.explanation", year: year) %></p>
+  </div>
+
+  <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-primary pt-4">
+    <div class="space-y-1">
+      <dt class="text-sm text-secondary"><%= t("zakat.summary.net_wealth_on_html", date: zakat_date(year_end)) %></dt>
+      <dd class="text-lg font-medium text-primary"><%= day&.known? ? zakat_money(day.net, currency) : t("zakat.shared.not_available") %></dd>
+    </div>
+    <div class="space-y-1">
+      <dt class="text-sm text-secondary"><%= t("zakat.summary.nisab_on_html", date: zakat_date(year_end)) %></dt>
+      <dd class="text-lg font-medium text-primary"><%= day&.nisab ? zakat_money(day.nisab, currency) : t("zakat.shared.not_available") %></dd>
+    </div>
+    <div class="space-y-1">
+      <dt class="text-sm text-secondary"><%= t("zakat.summary.hawl") %></dt>
+      <% if running %>
+        <dd class="text-lg font-medium text-primary"><%= zakat_date(running.started_on) %></dd>
+        <dd class="text-xs text-secondary"><%= t("zakat.summary.anniversary_html", date: zakat_date(running.ends_on)) %></dd>
+      <% else %>
+        <dd class="text-lg font-medium text-primary"><%= t("zakat.summary.no_hawl") %></dd>
+      <% end %>
+    </div>
+  </dl>
+<% end %>
