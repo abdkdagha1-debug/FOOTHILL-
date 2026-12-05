@@ -62,6 +62,7 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", "الزكاة"
     assert_select "[dir='rtl']"
+    assert_select "[data-testid='zakat-calendar-hint']", text: /اختر السنة الميلادية فقط.*وإلا فالأصل هو السنة الهجرية/
 
     get breakdown_zakat_url
 
@@ -114,6 +115,7 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
   test "the hawl calendar can be switched to the Gregorian year from the Zakat page" do
     get zakat_url
     assert_select "[data-testid='zakat-hawl-calendar'] a[aria-current='true']", text: "Hijri year · 2.5%"
+    assert_select "[data-testid='zakat-calendar-hint']", text: /Gregorian year only if your accounts are kept by the Gregorian year.*Hijri year is the rule/
 
     patch zakat_hawl_calendar_url(calendar: "gregorian")
     assert_redirected_to zakat_path
@@ -123,6 +125,7 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert_enqueued_with(job: Zakat::RecordAnniversariesJob, args: [ @user ]) { follow_redirect! }
     assert_select "[data-testid='zakat-hawl-calendar'] a[aria-current='true']", text: "Gregorian year · 2.577%"
     assert_select "[data-testid='zakat-hawl-calendar'] a[href='#{Zakat::Knowledge.find("gregorian_hawl").url}']"
+    assert_select "[data-testid='zakat-calendar-hint']", count: 1
 
     get breakdown_zakat_url
     assert_includes response.body, %(Zakat (<bdi dir="ltr">2.577%</bdi>))

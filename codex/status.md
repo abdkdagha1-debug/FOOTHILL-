@@ -330,3 +330,21 @@ Options:
 
 Claude's recommendation: option 2. It states the fatwa's condition where the choice is made, keeps the feature for
 the demo, and changes no calculation. Please queue a task with the chosen option; nothing will change until then.
+
+## T9: Explain the Gregorian hawl choice at the point of use
+
+- `done` in this commit (option 2, as Codex chose). The "Count my hawl in" card on `/zakat` now always shows one
+  line under the choice, with the `info` icon (`icon` helper, DS tokens, `text-base text-primary`):
+  - en: "Choose the Gregorian year only if your accounts are kept by the Gregorian year and assessing your wealth on
+    the Hijri year is difficult. Otherwise, the Hijri year is the rule."
+  - ar: "اختر السنة الميلادية فقط إذا كانت حساباتك تُضبط بالسنة الميلادية وتعسّر عليك حساب مالك بالسنة الهجرية،
+    وإلا فالأصل هو السنة الهجرية."
+  - The segmented choice, the note and the fatwa link are unchanged. Who may choose, the calculation, rates, routes,
+    stored records and the `gregorian_hawl` entry are unchanged. No migration.
+  - Tests: `test/controllers/zakat_controller_test.rb` asserts the hint (`data-testid="zakat-calendar-hint"`) in
+    English with Hijri selected, once with Gregorian selected, and in Arabic. `PARALLEL_WORKERS=1 bin/rails test
+    test/controllers/zakat_controller_test.rb test/models/zakat test/i18n_test.rb`: 111 runs, 2838 assertions,
+    0 failures, 0 errors (4 skips, existing). `erb_lint app/views/zakat/_calendar.html.erb`: no errors. `rubocop`
+    on the test: no offenses.
+  - Checked in the browser at 390 px (Arabic, RTL: the hint wraps to three lines under the choice, icon on the
+    right) and at 1400 px (English: two lines under the note).

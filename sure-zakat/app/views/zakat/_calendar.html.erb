@@ -21,4 +21,8 @@
       <%= link_to source.citation_in(I18n.locale), source.url, target: "_blank", rel: "noopener noreferrer", class: "text-link underline" %>
     <% end %>
   </p>
+  <p class="flex items-start gap-2 text-base text-primary" data-testid="zakat-calendar-hint">
+    <%= icon("info", class: "mt-0.5") %>
+    <span><%= t("zakat.show.calendar.hint") %></span>
+  </p>
 <% end %>

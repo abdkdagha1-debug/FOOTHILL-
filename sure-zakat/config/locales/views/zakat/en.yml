@@ -129,6 +129,7 @@ en:
         hijri_note: The hawl is a Hijri year of about 354 days, so Zakat is 2.5%.
         gregorian_note: A Gregorian year is about 11 days longer, so the rate rises to 2.577% (2.5 × 365 ÷ 354).
         source: 'Source:'
+        hint: Choose the Gregorian year only if your accounts are kept by the Gregorian year and assessing your wealth on the Hijri year is difficult. Otherwise, the Hijri year is the rule.
     summary:
       headline:
         due: Zakat due
