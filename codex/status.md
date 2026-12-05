@@ -142,3 +142,29 @@ caption to "spot price by default; a local price you enter takes precedence".
     `test/models/assistant/zakat_test.rb`, "the fallback names the gold price it used…".
   - Results: every Zakat test file gave 87 runs, 2225 assertions, 0 failures. `erb_lint` on the summary and
     breakdown: clean. `rubocop` on the assistant and tests: no offenses.
+
+## T5
+
+- T5: `done` in 1e63666.
+  - Reproduced first. With preview features off, `/zakat`, the breakdown and every Zakat form redirected to `/`.
+    The rail had no Zakat entry and the phone had none either. Running the Zakat controller tests as a regular
+    user gave 10 failures and 2 errors.
+  - Removed only the Zakat preview gates. They were `require_preview_features!` in `ZakatController` and
+    `Zakat::BaseController` (gold price, hawl start, lending, repayment), the wrapper in
+    `zakat/_holding_intent_fields` (investment, property and crypto forms), the Zakat fields in
+    `other_assets/_form`, the flag check in `ChatsController#zakat_date_param`, and `preview_gated_nav_item`
+    on `zakat_nav_item`. Other preview features (Bills, Plan, Portfolio…) are unchanged.
+  - Mobile entry: the bottom bar keeps its five entries. Zakat stays `desktop_only` there, like Portfolio.
+    The top-bar account menu, rendered with `mobile: true`, gains a `DS::MenuItem` "Zakat"
+    (`data-testid="mobile-zakat-link"`) using the existing nav label. Checked with a 390 px screenshot.
+  - Kept as they were: authentication, `Current.family` scoping, `writable_by` checks, calculator rules.
+  - Tests: `zakat_controller_test.rb` now runs every case as a user without preview features. New cases:
+    "a signed-out visitor is sent to sign in", and "a regular user finds Zakat on desktop and on the phone,
+    and can open its pages and forms". That covers the rail link, no bottom-bar link, the mobile menu link,
+    the page, breakdown, gold price, hawl start and lending forms, the holding-intent field on an investment
+    and the debt status on a receivable. The existing "ask about my Zakat" case now proves a Zakat-context
+    chat works without the flag.
+  - Results: `PARALLEL_WORKERS=1 bin/rails test` over every Zakat test plus portfolios, chats, messages,
+    other_assets, investments, cryptos, properties and the nav and user-menu system tests: 267 runs,
+    3102 assertions, 0 failures. `rubocop` (9 files): no offenses. `erb_lint` (4 views): clean.
+    `brakeman`: 0 warnings.
