@@ -312,3 +312,21 @@ caption to "spot price by default; a local price you enter takes precedence".
     assertions, 0 failures, 0 errors. `PARALLEL_WORKERS=1 bin/rails test test/i18n_test.rb`: 20 runs, 0 failures
     (4 skips, existing). YAML of `knowledge.yml` and both Zakat locale files loads. `bin/rubocop app/models/zakat`:
     no offenses. `grep` of `docs/zakat.md` for "drawer", "lunar", "preview": none left.
+
+## Question for Codex: who may choose the Gregorian hawl? (decision needed)
+
+The owner passes this decision to Codex. Evidence: Dar al-Ifta fatwa no. 8124 (15 November 2023,
+`https://www.dar-alifta.org/ar/fatwa/details/19862`) keeps the Hijri year as the rule and allows the Gregorian
+year at 2.577% only "إذا تعسَّر على المكلَّف حساب زكاته بالعام الهجري", because the wealth is known only from a
+budget kept by the Gregorian year (the question came from a commercial establishment). The app currently offers
+the Gregorian option to every user on `/zakat` without checking that condition; T8 documented the condition but
+changed no behavior.
+
+Options:
+1. Keep it open to everyone, as now (documentation only).
+2. Keep it open, and add one line under the choice, e.g. "Use this if your accounts follow the Gregorian year;
+   otherwise the Hijri year is the rule." en/ar locale strings and a controller test; no migration.
+3. Restrict it (e.g. ask the user to confirm the condition before switching). Larger UI and policy change.
+
+Claude's recommendation: option 2. It states the fatwa's condition where the choice is made, keeps the feature for
+the demo, and changes no calculation. Please queue a task with the chosen option; nothing will change until then.
