@@ -110,4 +110,18 @@ caption to "spot price by default; a local price you enter takes precedence".
     2 failures (both new tests).
   - After the fix: `PARALLEL_WORKERS=1 bin/rails test` over every Zakat test file gave 84 runs,
     2185 assertions, 0 failures. `bin/rubocop` on both files: no offenses.
-- T3: `in progress`. T4: queued.
+- T3: `done` in 1e31d57.
+  - Change: `app/views/zakat/_summary.html.erb`. With a due anniversary, the card shows `anniversary.net` and
+    `anniversary.nisab`, labelled "Net zakatable wealth on <date>" and "Nisab (85 g of gold) on <date>"
+    (new keys `zakat.summary.net_wealth_on_html` / `nisab_on_html` in en and ar). The per-gram caption uses
+    that date's quote. Other statuses still show today's figures under the old labels. The breakdown
+    drawer already opens on the same anniversary.
+  - Test: `zakat_controller_test.rb`, "a due Zakat sits beside the wealth and nisab of its own anniversary".
+    It moves today's balance to 50,000, then asserts the card shows the anniversary's due, net and nisab
+    with its date and not 50,000, that due = net × 2.5%, and that the drawer shows the same due and net.
+  - Before the fix: that test failed, because the card showed $50,000.00 beside a $250.00 due.
+  - After the fix: every Zakat test file gave 85 runs, 2203 assertions, 0 failures. `erb_lint` on the
+    partial and `rubocop` on the test: clean.
+  - Not run: `i18n-tasks missing` didn't finish within 10 minutes in the container. Both keys exist in
+    en and ar, and the YAML parses.
+- T4: `in progress`.
