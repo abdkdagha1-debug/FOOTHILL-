@@ -10,4 +10,88 @@ Statuses: `in progress`, `done`, `blocked` (waiting for the team, with the reaso
 
 - Setup: `sure-zakat/` holds the full Sure app plus the Zakat feature (commit 17f84ca).
   Rules, sources and limits are in `sure-zakat/docs/zakat.md`.
-- T1 (P1 review): `in progress`. Reviewing commit 17f84ca of `sure-zakat/`.
+- T1 (P1 review): `done`. Report below.
+
+## T1: Zakat calculation and release readiness review
+
+**Reviewed:** commit `17f84ca` (`sure-zakat/` as imported). No files under `sure-zakat/` were changed.
+Paths below are relative to `sure-zakat/`.
+
+### Commands and results
+
+Run in the dev container (`/workspace` = this tree), test DB, one worker:
+
+| Command | Result |
+|---|---|
+| `PARALLEL_WORKERS=1 bin/rails test test/controllers/zakat_controller_test.rb test/models/assistant/zakat_test.rb test/models/zakat/*_test.rb test/controllers/portfolios_controller_test.rb test/controllers/chats_controller_test.rb test/controllers/messages_controller_test.rb` | 144 runs, 2464 assertions, 0 failures, 0 errors, 0 skips |
+| `bin/rubocop app/models/zakat app/models/assistant app/controllers/zakat app/controllers/zakat_controller.rb app/models/gold_price* app/jobs` | 181 files, no offenses |
+| `bundle exec erb_lint app/views/zakat app/views/chats app/views/messages app/views/assistant_messages` | no errors |
+| `bin/brakeman -q --no-pager` | 0 security warnings |
+| `npx biome check app/javascript/controllers/zakat_chart_controller.js` | clean |
+| Full suite, earlier run before this import (`PARALLEL_WORKERS=2 bin/rails test`) | 20357 runs: 3 failures, all fixed and rerun green before the import |
+
+### Confirmed findings
+
+**F1. Crypto classification ignores the date (medium).**
+`app/models/zakat/rules.rb:128-132` collects every ticker the wallet has *ever* held
+(`account.holdings` without a date filter). `crypto_item` (`:109-117`) then applies that set to every day.
+Reproduced with a temporary test (not committed): a wallet that held SOL on 2024-01-01 and only BTC
+today is `needs_review / crypto_mixed` with counted amount 0 **today and on 2024-01-01**. Expected:
+BTC today → `included / crypto_counted`. SOL-only on the earlier date → `crypto_intent_unknown`.
+Effect: after selling or swapping a coin, the wallet drops out of the Zakat total for its whole history.
+Coverage: `test/models/zakat/policy_test.rb` adds all holdings on one date, so it can't catch this.
+Proposed fix: make `crypto_codes(account, date)` use the holdings on the latest holdings date on or
+before `date`, with `qty > 0`. Add a policy test for a wallet that changes coins over time.
+
+**F2. The summary card mixes two dates (medium, presentation).**
+`app/views/zakat/_summary.html.erb:12-13` shows the due anniversary's Zakat
+(`anniversary.zakat_due`). Lines `:37` and `:41` show *today's* net wealth and nisab (`report.net_wealth`,
+`report.nisab`). On the demo data the card reads Zakat $2,998.11 next to net wealth $204,992.72, but
+2,998.11 is 2.5% of $119,924.53, the net on the anniversary (2026-03-17). A reader can't make the
+figures agree. The breakdown drawer and the assistant already use the anniversary date.
+Coverage: no test checks that the card's figures belong to one date.
+Proposed fix: when the status is `due`, show `anniversary.net` and `anniversary.nisab` with the
+anniversary date, or label the lower row "today". Add a controller assertion that the card's net times
+2.5% equals the headline.
+
+**F3. Default nisab uses the international spot price, not the local 24K price (medium, policy).**
+`docs/zakat.md:30` and `config/zakat/knowledge.yml` (`nisab`, `gold_price_palestine`) say
+"85 g × the dated local 24K price". `app/models/zakat/ledger.rb:104-117` and
+`app/models/gold_price/provided.rb` use Frankfurter XAU spot, in the family currency first and ILS
+otherwise. `docs/zakat.md:101` already admits this ("Spot, not shop price"), and a family can enter a
+manual local quote (`Zakat::GoldPricesController`). Local retail prices are usually higher, so the
+default nisab is lower than the policy's, which can show Zakat as due slightly early.
+Proposed fix: either fetch a local Palestinian 24K price, or reword the rules table and the summary
+caption to "spot price by default; a local price you enter takes precedence".
+
+### Unverified risks and coverage gaps
+
+- No tests for `GoldPrice.import_range!` / `import_missing!` or `ImportGoldPricesJob`: provider
+  failure logging, dropping future dates, idempotent upsert. Freshness itself is tested
+  (`calculator_test.rb:88`, the four-day limit).
+- No test for the `OtherLiability` monthly-instalment deduction (`rules.rb:185-201`, reason
+  `liability_installments`).
+- `Report#payment_split` (`report.rb:109-118`) caps `deferred` at the total but not `undecided`.
+  With large deductions the "undecided" note could show more than the Zakat due. Not reproduced.
+- Items that need review count as 0 while the day stays "known". The hawl and the amount therefore
+  run without them, flagged for review. This is by design, but it understates Zakat until the user
+  classifies them.
+- Documented limits still apply (`docs/zakat.md`, Known limits): PAXG counted twice when recorded
+  as both crypto and gold; paid Zakat not tracked; mixed wallets need review.
+
+### Checked, no discrepancy found
+
+- **Family tenancy.** Manual gold quotes are scoped to the family, and the ledger uses
+  `GoldPrice.visible_to(family)` (test `calculator_test.rb:99`). Lending and repayment accounts come from
+  `family.accounts.writable_by(user)` (tests `zakat_controller_test.rb:93,104`). Another user's Zakat chat
+  returns 404 (test `:178`). What-if scenarios only use `ledger.accounts`, the user's own Zakat accounts.
+- **Hawl.** Start, dip below the nisab, depletion, anniversary due or below the nisab, a known start
+  before the records, and gaps never read as zero (`calculator.rb:127-212`). Covered by `calculator_test`
+  and `palestinian_nisab_test`.
+- **Liabilities.** Credit cards are deducted in full. A loan deducts overdue amounts plus principal due
+  within the coming lunar year, and needs a schedule (missing → insufficient data). Covered by `policy_test.rb:95,101`.
+- **Receivables.** Acknowledged debts count; unrecoverable or denied debts are left out. The deferred
+  split is covered (`policy_test.rb:81,109`).
+- **Assistant grounding and privacy.** General questions send no personal data (test). Facts carry
+  opaque ids and no account names. The validator rejects unapproved sources, links, unknown ids and
+  stray numbers (tests). Account names in a clarifying reply are built locally and never sent to the model.
