@@ -52,3 +52,7 @@ Promoted from `prompts.md` P3. Scope and acceptance criteria as written there.
 ## T4: Clarify the default gold price used for nisab
 
 Promoted from `prompts.md` P4. Scope and acceptance criteria as written there.
+
+## T5: Restore Zakat as an accessible feature
+
+Requested by the project owner. Execute `prompts.md` P5, including its scope and acceptance criteria.
