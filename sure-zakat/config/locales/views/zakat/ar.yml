@@ -152,13 +152,26 @@ ar:
       hawl: بداية الحول
       anniversary_html: تمام الحول %{date}
       no_hawl: دون النصاب
+      assessed_on_html: حُسبت يوم تمام الحول في %{date}، بنسبة %{rate}
+      hawl_nav:
+        previous: الحول السابق
+        next: الحول التالي
+        completed: حول مكتمل
+        running: الحول الحالي
+        range_html: '%{start} ← %{finish}'
+      details:
+        title_on_html: ما انحسب يوم %{date}
+        title_today: ما ينحسب اليوم
+        all: كل التفاصيل
     timeline:
       title: صافي المال والنصاب
       last_12_months: آخر 12 شهرًا
       series:
         net: صافي المال
         nisab: النصاب
-      anniversary: تمام الحول
+      hawl_start: بداية الحول
+      hawl_end: تمام الحول
+      this_hawl: هذا الحول
       no_data: لا توجد بيانات لهذه الفترة.
       chart_label: رسم بياني لصافي المال الزكوي مقارنة بالنصاب عبر الزمن
     breakdown:

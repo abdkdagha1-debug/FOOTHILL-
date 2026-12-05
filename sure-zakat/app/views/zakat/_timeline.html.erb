@@ -1,21 +1,25 @@
-<%# locals: (report:, timeline:, filter:) %>
+<%# locals: (report:, timeline:, filter:, hawl:, hawl_view:) %>
 <% first_date = report.calculator.days.first&.date || report.as_of %>
 <% years = (first_date.year..report.as_of.year).to_a.reverse.first(6) %>
-<% labels = { net: t(".series.net"), nisab: t(".series.nisab"), unknown: t("zakat.shared.not_available"), events: { anniversary: t(".anniversary") } } %>
+<% labels = { net: t(".series.net"), nisab: t(".series.nisab"), unknown: t("zakat.shared.not_available"), events: { hawl_start: t(".hawl_start"), hawl_end: t(".hawl_end") } } %>
+<% hawl_option = hawl ? [ [ "hawl", t(".this_hawl") ] ] : [] %>
 
 <%= render DS::Card.new(class: "gap-4", id: "zakat-timeline") do %>
   <div class="flex items-center justify-between gap-4">
     <h2 class="text-base font-medium text-primary"><%= t(".title") %></h2>
     <%= render UI::PeriodPicker.new(
-          selected: filter.picker_key,
+          selected: hawl_view ? "hawl" : filter.picker_key,
           url: zakat_path,
-          options: [ [ "last_12_months", t(".last_12_months") ] ] + years.map { |year| [ year.to_s, year.to_s ] }
+          extra_params: hawl ? { hawl: hawl.key } : {},
+          options: hawl_option + [ [ "last_12_months", t(".last_12_months") ] ] + years.map { |year| [ year.to_s, year.to_s ] }
         ) %>
   </div>
 
   <ul class="flex items-center gap-4 text-xs text-secondary" aria-hidden="true">
     <li class="flex items-center gap-1.5"><span class="inline-block w-3 h-0.5 rounded-full bg-success"></span><%= t(".series.net") %></li>
     <li class="flex items-center gap-1.5"><span class="inline-block w-3 border-t-2 border-dashed border-warning"></span><%= t(".series.nisab") %></li>
+    <li class="flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-full bg-info"></span><%= t(".hawl_start") %></li>
+    <li class="flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-full bg-destructive"></span><%= t(".hawl_end") %></li>
   </ul>
 
   <% if timeline.points.empty? %>

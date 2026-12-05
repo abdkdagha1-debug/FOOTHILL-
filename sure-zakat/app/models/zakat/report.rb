@@ -158,6 +158,37 @@ class Zakat::Report
     today&.review || items_on(as_of).any?(&:problem?)
   end
 
+  # One hawl from its start to its anniversary. A completed hawl carries the
+  # anniversary's result; the hawl running today carries today's estimate.
+  Hawl = Data.define(:started_on, :ends_on, :completed, :status, :net, :nisab, :zakat_due) do
+    def key = started_on.iso8601
+  end
+
+  # Every hawl in the records, oldest first, ending with the one running today.
+  def hawls
+    @hawls ||= begin
+      list = calculator.anniversaries.map do |result|
+        Hawl.new(started_on: result.hawl_started_on, ends_on: result.anniversary_on, completed: true,
+                 status: result.status.to_sym, net: result.net, nisab: result.nisab, zakat_due: result.zakat_due)
+      end
+      if hawl_started_on && next_anniversary_on && list.none? { |hawl| hawl.started_on == hawl_started_on }
+        list << Hawl.new(started_on: hawl_started_on, ends_on: next_anniversary_on, completed: false,
+                         status: current_hawl_status, net: net_wealth, nisab: nisab, zakat_due: estimated_zakat)
+      end
+      list.freeze
+    end
+  end
+
+  def hawl_starting(date)
+    date && hawls.find { |hawl| hawl.started_on == date }
+  end
+
+  # The hawl the headline is about: the one whose Zakat is due, otherwise the
+  # one running today.
+  def headline_hawl
+    hawl_starting(due_anniversary&.hawl_started_on || hawl_started_on)
+  end
+
   def items_on(date)
     @items_by_date ||= {}
     @items_by_date[date] ||= calculator.items_on(date)
@@ -217,6 +248,12 @@ class Zakat::Report
   end
 
   private
+    def current_hawl_status
+      return STATUS_INSUFFICIENT if today.nil? || !today.known?
+
+      today.at_or_above_nisab? ? STATUS_ESTIMATE : STATUS_BELOW_NISAB
+    end
+
     # Row count and the sum of a 64-bit hash of each whole row as text.
     def row_digest(relation)
       table = relation.klass.quoted_table_name

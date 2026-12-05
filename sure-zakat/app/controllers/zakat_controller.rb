@@ -4,7 +4,9 @@ class ZakatController < ApplicationController
   before_action :set_report
 
   def show
-    @filter = Zakat::Timeline::Filter.from_params(params, as_of: @report.as_of)
+    @hawl = @report.hawl_starting(Zakat::Timeline::Filter.parse_date(params[:hawl])) || @report.headline_hawl
+    @hawl_view = params[:period] == "hawl" && @hawl.present?
+    @filter = @hawl_view ? hawl_filter : Zakat::Timeline::Filter.from_params(params, as_of: @report.as_of)
     @timeline = @report.timeline(@filter)
     Zakat::RecordAnniversariesJob.perform_later(Current.user) if @report.accounts?
   end
@@ -21,6 +23,16 @@ class ZakatController < ApplicationController
   private
     def set_report
       @report = Current.user.zakat_report
+    end
+
+    # The chart for one hawl: its whole span, with a little either side so its
+    # start and end markers are not on the edges.
+    def hawl_filter
+      Zakat::Timeline::Filter.from_params(
+        { period: "custom", start_date: (@hawl.started_on - 14.days).iso8601, end_date: (@hawl.ends_on + 7.days).iso8601,
+          categories: params[:categories] },
+        as_of: @report.as_of
+      )
     end
 
     def breakdown_date

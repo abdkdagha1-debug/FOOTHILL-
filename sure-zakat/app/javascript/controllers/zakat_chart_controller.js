@@ -8,8 +8,8 @@ import {
 
 // Zakat timeline: net zakatable wealth, the historical nisab and any selected
 // categories. Values are computed server-side; null values (unselected or
-// unknown days) are drawn as gaps, never as zero. Hawl events are marked on
-// the axis. Selecting a day (click, or Enter after moving with the arrow
+// unknown days) are drawn as gaps, never as zero. Each hawl's start and end
+// are marked with a labelled line and a dot where it meets net wealth. Selecting a day (click, or Enter after moving with the arrow
 // keys) opens that day's calculation details page.
 export default class extends Controller {
   static values = {
@@ -17,6 +17,11 @@ export default class extends Controller {
     labels: Object,
     locale: String,
     breakdownUrl: String,
+  };
+
+  static MARKER_COLORS = {
+    hawl_start: "var(--color-info)",
+    hawl_end: "var(--color-destructive)",
   };
 
   _resizeObserver = null;
@@ -61,7 +66,13 @@ export default class extends Controller {
 
     const width = this.element.clientWidth;
     const height = this.element.clientHeight;
-    const margin = { top: 12, right: 12, bottom: 28, left: 12 };
+    const events = this.dataValue.events || [];
+    const margin = {
+      top: events.length ? 40 : 12,
+      right: 12,
+      bottom: 28,
+      left: 12,
+    };
 
     const values = points.flatMap((point) =>
       series.map((s) => point.values[s.key]).filter((v) => v !== null),
@@ -109,28 +120,19 @@ export default class extends Controller {
           .attr("class", "fill-current text-secondary text-xs"),
       );
 
-    // Event markers are drawn before the lines so the lines stay readable.
-    for (const event of this.dataValue.events || []) {
-      const x = this._x(new Date(`${event.date}T00:00:00`));
+    // Marker lines go under the series so the lines stay readable; their dots
+    // and labels go on top.
+    const markers = events.map((event) => this._marker(event, points));
+    for (const marker of markers) {
       svg
         .append("line")
-        .attr("x1", x)
-        .attr("x2", x)
-        .attr("y1", margin.top)
+        .attr("x1", marker.x)
+        .attr("x2", marker.x)
+        .attr("y1", margin.top - 4)
         .attr("y2", height - margin.bottom)
-        .attr("stroke", "var(--color-gray-300)")
-        .attr("stroke-dasharray", event.type === "anniversary" ? "0" : "3, 3");
-      svg
-        .append("circle")
-        .attr("cx", x)
-        .attr("cy", height - margin.bottom)
-        .attr("r", 4)
-        .attr(
-          "fill",
-          event.type === "anniversary"
-            ? "var(--color-warning)"
-            : "var(--color-gray-400)",
-        );
+        .attr("stroke", marker.color)
+        .attr("stroke-width", 1.5)
+        .attr("stroke-dasharray", "4, 3");
     }
 
     for (const s of series) {
@@ -148,6 +150,25 @@ export default class extends Controller {
         .attr("stroke-dasharray", s.dashed ? "5, 4" : null)
         .attr("stroke-linejoin", "round")
         .attr("d", line);
+    }
+
+    // An end shares its day with the next hawl's start: draw it last and
+    // larger, so both dots show.
+    const byEndLast = [...markers].sort(
+      (a, b) => (a.type === "hawl_end") - (b.type === "hawl_end"),
+    );
+    for (const marker of byEndLast) {
+      if (marker.y !== null) {
+        svg
+          .append("circle")
+          .attr("cx", marker.x)
+          .attr("cy", marker.y)
+          .attr("r", marker.type === "hawl_end" ? 5 : 8)
+          .attr("fill", marker.color)
+          .attr("stroke", "var(--color-white)")
+          .attr("stroke-width", 2);
+      }
+      this._label(svg, marker, width);
     }
 
     this._guide = svg
@@ -169,6 +190,52 @@ export default class extends Controller {
       )
       .on("mouseleave", () => this._hide())
       .on("click", (event) => this._open(this._indexAt(d3.pointer(event)[0])));
+  }
+
+  // The label sits beside its line, on whichever side it fits, and drops the
+  // date when neither side is wide enough. An end and the next hawl's start
+  // share a day, so starts go on the second row.
+  _label(svg, marker, width) {
+    const rtl = getComputedStyle(this.element).direction === "rtl";
+    const name = this.labelsValue.events?.[marker.type] || "";
+    const text = svg
+      .append("text")
+      .attr("y", marker.type === "hawl_start" ? 30 : 14)
+      .attr("fill", marker.color)
+      .attr("class", "text-xs font-medium")
+      .text(`${name} · ${this._shortDate(marker.date)}`);
+    let length = text.node().getComputedTextLength();
+    if (length + 8 > Math.max(marker.x, width - marker.x)) {
+      text.text(name);
+      length = text.node().getComputedTextLength();
+    }
+    const toRight = marker.x + 6 + length <= width - 2;
+    // In right-to-left text, "start" is the right-hand edge.
+    text
+      .attr("x", toRight ? marker.x + 6 : marker.x - 6)
+      .attr("text-anchor", toRight !== rtl ? "start" : "end");
+  }
+
+  _marker(event, points) {
+    const date = new Date(`${event.date}T00:00:00`);
+    const point = points[d3.bisector((p) => p.dateObj).center(points, date)];
+    const value = point?.values.net ?? null;
+    return {
+      type: event.type,
+      date,
+      x: this._x(date),
+      y: value === null ? null : this._y(value),
+      color:
+        this.constructor.MARKER_COLORS[event.type] || "var(--color-gray-400)",
+    };
+  }
+
+  _shortDate(date) {
+    return date.toLocaleDateString(this.localeValue || undefined, {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
   }
 
   _indexAt(x) {

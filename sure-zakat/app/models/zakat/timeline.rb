@@ -123,8 +123,18 @@ class Zakat::Timeline
           values: series_keys.index_with { |key| serialize(point_value(point, key)) }
         }
       end,
-      events: events.select { |event| event.type == :anniversary }.map { |event| { date: event.date.iso8601, type: event.type } }
+      events: hawl_markers
     }
+  end
+
+  # Where each hawl starts (its nisab crossing, or the anniversary it follows)
+  # and where each completed hawl ends, within the shown range.
+  def hawl_markers
+    markers = report.hawls.flat_map do |hawl|
+      [ [ hawl.started_on, "hawl_start" ], ([ hawl.ends_on, "hawl_end" ] if hawl.completed) ].compact
+    end
+    markers.select { |date, _| date.between?(filter.start_date, filter.end_date) && filter.selected?(date) }
+           .map { |date, type| { date: date.iso8601, type: type, date_formatted: I18n.l(date, format: :long) } }
   end
 
   def series_keys

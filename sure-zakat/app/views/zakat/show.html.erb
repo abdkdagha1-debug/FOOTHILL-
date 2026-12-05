@@ -41,8 +41,8 @@
 <div class="space-y-4 pb-6 lg:pb-12" dir="<%= zakat_direction %>">
   <% if @report.accounts? %>
     <%= render "zakat/calendar", report: @report %>
-    <%= render "zakat/summary", report: @report %>
-    <%= render "zakat/timeline", report: @report, timeline: @timeline, filter: @filter %>
+    <%= render "zakat/summary", report: @report, hawl: @hawl %>
+    <%= render "zakat/timeline", report: @report, timeline: @timeline, filter: @filter, hawl: @hawl, hawl_view: @hawl_view %>
   <% else %>
     <%= render DS::Card.new do %>
       <%= render DS::EmptyState.new(icon: "hand-coins", title: t(".empty.title"), description: t(".empty.description")) do |empty| %>

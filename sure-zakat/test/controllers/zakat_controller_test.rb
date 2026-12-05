@@ -134,6 +134,31 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert_equal "gregorian", @user.reload.zakat_hawl_calendar.name
   end
 
+  test "the Zakat card steps through each hawl, and the chart marks where it starts and ends" do
+    hawls = zakat_report.hawls
+    first = hawls.first
+    assert first.completed
+
+    get zakat_url(hawl: first.key, period: "hawl")
+
+    assert_response :success
+    card = css_select("[data-testid='zakat-summary']").first.text
+    assert_includes card, Money.new(first.zakat_due, "USD").format
+    assert_includes card, Money.new(first.net, "USD").format
+    assert_select "[data-testid='zakat-hawl-details'] [data-testid='zakat-hawl-section-cash']", text: /Cash/
+    assert_select "[data-testid='zakat-hawl-previous']", count: 0
+    assert_select "[data-testid='zakat-hawl-next'][href=?]", zakat_path(hawl: hawls.second.key, period: "hawl")
+
+    chart = JSON.parse(css_select("[data-controller='zakat-chart']").first["data-zakat-chart-data-value"])
+    markers = chart["events"].map { |event| [ event["date"], event["type"] ] }
+    assert_equal [ [ first.started_on.iso8601, "hawl_start" ], [ first.ends_on.iso8601, "hawl_end" ] ], markers.first(2)
+    assert chart["points"].last["date"] < hawls.second.ends_on.iso8601, "the chart covers the chosen hawl, not the next one"
+
+    get zakat_url(hawl: hawls.last.key, period: "hawl")
+    assert_select "[data-testid='zakat-hawl-next']", count: 0
+    assert_select "[data-testid='zakat-summary']", text: /Current hawl/
+  end
+
   test "a due Zakat sits beside the wealth and nisab of its own anniversary" do
     balances!(@cash, Date.current => 50_000)
     report = zakat_report

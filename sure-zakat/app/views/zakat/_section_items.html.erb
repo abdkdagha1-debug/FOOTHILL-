@@ -1,0 +1,24 @@
+<%# locals: (section:, breakdown:, currency:) %>
+<ul class="bg-container-inset rounded-lg divide-y divide-primary">
+  <% section.items.each do |item| %>
+    <% share = breakdown.partial_share(item) %>
+    <li class="flex items-center justify-between gap-4 px-4 py-3">
+      <div class="min-w-0 space-y-0.5">
+        <p class="text-base text-primary break-words"><%= item.account.name %></p>
+        <% if item.rate %>
+          <p class="text-sm text-secondary privacy-sensitive">
+            <%= t("zakat.breakdown.row.converted_html", amount: zakat_money(item.original_amount, item.original_currency), rate: zakat_ltr(item.rate.round(4).to_s)) %>
+          </p>
+        <% end %>
+        <% if share %>
+          <p class="text-sm text-secondary privacy-sensitive">
+            <%= t(section.deduction? ? "zakat.breakdown.row.due_share_html" : "zakat.breakdown.row.counted_share_html", share: zakat_ltr("#{share}%"), amount: zakat_money(item.converted_amount.abs, currency)) %>
+          </p>
+        <% end %>
+      </div>
+      <p class="text-base font-medium text-primary shrink-0 privacy-sensitive">
+        <% if section.deduction? %><%= zakat_ltr("−") %><% end %><%= zakat_money(item.counted_amount, currency) %>
+      </p>
+    </li>
+  <% end %>
+</ul>

@@ -1,22 +1,51 @@
-<%# locals: (report:) %>
+<%# locals: (report:, hawl:) %>
 <% currency = report.currency %>
-<% status = report.status %>
-<% anniversary = report.due_anniversary %>
-<%# A due Zakat is shown with the wealth and nisab of the anniversary it was assessed on. %>
-<% figures_on = anniversary&.anniversary_on %>
-<% net_wealth = anniversary ? anniversary.net : report.net_wealth %>
-<% nisab = anniversary ? anniversary.nisab : report.nisab %>
+<% hawls = report.hawls %>
+<% headline = hawl.nil? || hawl == report.headline_hawl %>
+<% status = hawl ? hawl.status : report.status %>
+<%# A completed hawl is shown with the wealth and nisab of its own anniversary. %>
+<% figures_on = hawl&.completed ? hawl.ends_on : nil %>
+<% net_wealth = figures_on ? hawl.net : report.net_wealth %>
+<% nisab = figures_on ? hawl.nisab : report.nisab %>
 <% quote = report.nisab_details_on(figures_on || report.as_of)&.dig(:quote) %>
+<% details_on = figures_on || report.as_of %>
+<% breakdown = Zakat::Breakdown.new(report.items_on(details_on)) %>
+<% sections = breakdown.asset_sections + breakdown.deduction_sections %>
+<% rtl = zakat_direction == "rtl" %>
 
-<%= render DS::Card.new(class: "gap-6") do %>
+<%= render DS::Card.new(class: "gap-6", data: { testid: "zakat-summary" }) do %>
+  <% if hawl %>
+    <% index = hawls.index(hawl) %>
+    <% previous_hawl = index&.positive? ? hawls[index - 1] : nil %>
+    <% next_hawl = index ? hawls[index + 1] : nil %>
+    <div class="flex items-center justify-between gap-3 bg-container-inset rounded-lg p-2" data-testid="zakat-hawl-nav">
+      <% if previous_hawl %>
+        <%= render DS::Link.new(variant: "icon", icon: rtl ? "chevron-right" : "chevron-left", href: zakat_path(hawl: previous_hawl.key, period: "hawl"),
+                                aria: { label: t(".hawl_nav.previous") }, data: { testid: "zakat-hawl-previous" }) %>
+      <% else %>
+        <span class="w-9 h-9" aria-hidden="true"></span>
+      <% end %>
+      <div class="text-center min-w-0">
+        <p class="text-sm text-secondary"><%= t(hawl.completed ? ".hawl_nav.completed" : ".hawl_nav.running") %></p>
+        <p class="text-lg font-medium text-primary">
+          <%= t(".hawl_nav.range_html", start: zakat_date(hawl.started_on), finish: zakat_date(hawl.ends_on)) %>
+        </p>
+      </div>
+      <% if next_hawl %>
+        <%= render DS::Link.new(variant: "icon", icon: rtl ? "chevron-left" : "chevron-right", href: zakat_path(hawl: next_hawl.key, period: "hawl"),
+                                aria: { label: t(".hawl_nav.next") }, data: { testid: "zakat-hawl-next" }) %>
+      <% else %>
+        <span class="w-9 h-9" aria-hidden="true"></span>
+      <% end %>
+    </div>
+  <% end %>
+
   <div class="space-y-1">
     <p class="text-sm text-secondary"><%= t(".headline.#{status}") %></p>
     <p class="text-3xl font-medium text-primary">
       <% case status %>
-      <% when Zakat::Report::STATUS_DUE %>
-        <%= zakat_money(anniversary.zakat_due, currency) %>
-      <% when Zakat::Report::STATUS_ESTIMATE %>
-        <%= zakat_money(report.estimated_zakat, currency) %>
+      <% when Zakat::Report::STATUS_DUE, Zakat::Report::STATUS_ESTIMATE %>
+        <%= zakat_money(hawl ? hawl.zakat_due : report.estimated_zakat, currency) %>
       <% when Zakat::Report::STATUS_BELOW_NISAB %>
         <%= zakat_money(0, currency) %>
       <% else %>
@@ -24,12 +53,11 @@
       <% end %>
     </p>
     <p class="text-sm text-secondary">
-      <% case status %>
-      <% when Zakat::Report::STATUS_DUE %>
-        <%= t(".due_since_html", date: zakat_date(anniversary.anniversary_on)) %>
-      <% when Zakat::Report::STATUS_ESTIMATE %>
-        <%= t(".estimate_on_html", date: zakat_date(report.next_anniversary_on)) %>
-      <% when Zakat::Report::STATUS_INSUFFICIENT %>
+      <% if hawl&.completed %>
+        <%= t(headline ? ".due_since_html" : ".assessed_on_html", date: zakat_date(hawl.ends_on), rate: zakat_ltr(report.calendar.percent)) %>
+      <% elsif status == Zakat::Report::STATUS_ESTIMATE %>
+        <%= t(".estimate_on_html", date: zakat_date(hawl&.ends_on || report.next_anniversary_on)) %>
+      <% elsif status == Zakat::Report::STATUS_INSUFFICIENT %>
         <%= t(".missing") %>
       <% end %>
     </p>
@@ -53,12 +81,42 @@
     </div>
     <div class="space-y-1">
       <dt class="text-sm text-secondary"><%= t(".hawl") %></dt>
-      <% if report.hawl_started_on %>
-        <dd class="text-lg font-medium text-primary"><%= zakat_date(report.hawl_started_on) %></dd>
-        <dd class="text-xs text-secondary"><%= t(".anniversary_html", date: zakat_date(report.next_anniversary_on)) %></dd>
+      <% if hawl %>
+        <dd class="text-lg font-medium text-primary"><%= zakat_date(hawl.started_on) %></dd>
+        <dd class="text-xs text-secondary"><%= t(".anniversary_html", date: zakat_date(hawl.ends_on)) %></dd>
       <% else %>
         <dd class="text-lg font-medium text-primary"><%= t(".no_hawl") %></dd>
       <% end %>
     </div>
   </dl>
+
+  <% if hawl && sections.any? %>
+    <section class="space-y-4 border-t border-primary pt-4" data-testid="zakat-hawl-details">
+      <div class="flex items-center justify-between gap-4">
+        <h3 class="text-lg font-medium text-primary">
+          <%= figures_on ? t(".details.title_on_html", date: zakat_date(figures_on)) : t(".details.title_today") %>
+        </h3>
+        <%= render DS::Link.new(variant: "ghost", text: t(".details.all"), href: breakdown_zakat_path(date: details_on.iso8601)) %>
+      </div>
+      <div class="space-y-2">
+        <% sections.each do |section| %>
+          <%= render DS::Disclosure.new(variant: :inline, body_class: "mt-2", data: { testid: "zakat-hawl-section-#{section.category}" }) do |disclosure| %>
+            <% disclosure.with_summary_content do %>
+              <div class="flex items-center justify-between gap-4 py-1">
+                <div class="flex items-center gap-3 min-w-0">
+                  <%= disclosure_chevron %>
+                  <%= render DS::FilledIcon.new(icon: section.icon, size: "md", variant: :container) %>
+                  <h4 class="text-base font-medium text-primary"><%= t("zakat.breakdown.sections.#{section.category}.title") %></h4>
+                </div>
+                <p class="text-base font-medium text-primary shrink-0 privacy-sensitive">
+                  <% if section.deduction? %><%= zakat_ltr("−") %><% end %><%= zakat_money(section.total, currency) %>
+                </p>
+              </div>
+            <% end %>
+            <%= render "zakat/section_items", section: section, breakdown: breakdown, currency: currency %>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
 <% end %>

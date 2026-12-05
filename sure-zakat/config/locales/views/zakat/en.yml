@@ -148,13 +148,26 @@ en:
       hawl: Hawl started
       anniversary_html: Anniversary %{date}
       no_hawl: Below the nisab
+      assessed_on_html: Assessed at the anniversary on %{date}, at %{rate}
+      hawl_nav:
+        previous: Previous hawl
+        next: Next hawl
+        completed: Completed hawl
+        running: Current hawl
+        range_html: '%{start} → %{finish}'
+      details:
+        title_on_html: What counted on %{date}
+        title_today: What counts today
+        all: All details
     timeline:
       title: Net wealth and nisab
       last_12_months: Last 12 months
       series:
         net: Net wealth
         nisab: Nisab
-      anniversary: Anniversary
+      hawl_start: Hawl start
+      hawl_end: Hawl end
+      this_hawl: This hawl
       no_data: No data for this period.
       chart_label: Chart of net zakatable wealth against the nisab over time
     breakdown:

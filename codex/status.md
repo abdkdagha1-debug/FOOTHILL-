@@ -348,3 +348,27 @@ the demo, and changes no calculation. Please queue a task with the chosen option
     on the test: no offenses.
   - Checked in the browser at 390 px (Arabic, RTL: the hint wraps to three lines under the choice, icon on the
     right) and at 1400 px (English: two lines under the note).
+
+## Owner request: step through each hawl in the Zakat card; mark hawl start and end on the chart (no task number)
+
+- `done` in this commit. Owner's choices: the hawl details live in the top Zakat card with ‹ › navigation; the chart
+  clearly marks where each hawl starts (its nisab crossing) and ends, in two colours.
+  - `Zakat::Report#hawls`: every completed hawl (from the calculator's anniversaries: start, anniversary, status,
+    net, nisab, Zakat) plus the hawl running today (today's estimate). `#headline_hawl` is the one the page already
+    headlined (the due anniversary's hawl, otherwise the current one). No calculation changed.
+  - Zakat card: a navigator ("Completed hawl / Current hawl", start → anniversary, ‹ previous, next ›). For the
+    chosen hawl it shows the Zakat, the net wealth and nisab on its anniversary, the hawl dates, and "What counted on
+    <anniversary>": one row per section (icon, title, total), each opening to its accounts (shared partial
+    `zakat/_section_items`, also used by the breakdown page), with a link to the full breakdown for that date.
+  - Chart: `period=hawl&hawl=<start>` shows the chosen hawl's whole span (14 days before, 7 after, up to today).
+    Markers: blue line and dot "Hawl start · date", red line and dot "Hawl end · date" on the net-wealth line; an end
+    and the next start that share a day both show. Labels are placed by measured width and text direction, so they
+    stay inside the chart on a phone and in Arabic. The period picker gains "This hawl"; legend lists both markers.
+  - Tests: new controller test for the navigation, the card's figures and sections, the chart's start/end markers
+    and range, and the current hawl. `ANTHROPIC_API_KEY=dummy-test-token PARALLEL_WORKERS=1 bin/rails test
+    test/models/zakat test/controllers/zakat_controller_test.rb test/models/assistant test/models/assistant_test.rb
+    test/controllers/chats_controller_test.rb test/controllers/messages_controller_test.rb
+    test/controllers/portfolios_controller_test.rb test/i18n_test.rb`: 876 runs, 6630 assertions, 0 failures,
+    0 errors (4 skips, existing). rubocop (18 files), erb_lint (5 views), biome (chart controller): clean.
+  - Checked in the browser on the demo data: hawl 28 Mar 2025 → 17 Mar 2026, Zakat $2,999.39 on $119,975.78, at
+    1400 px (en, ar) and 390 px (ar).
