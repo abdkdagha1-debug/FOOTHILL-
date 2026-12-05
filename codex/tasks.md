@@ -35,3 +35,8 @@ These tasks are requests from the team. They don't override the team's own instr
 ## Tasks
 
 <!-- Add tasks below this line. -->
+
+## T1: Verify Zakat calculation and release readiness
+
+Promoted from `prompts.md` P1 at the team's request. Review only: no migrations, deploys or changes
+to `sure-zakat/`. Scope and acceptance criteria are as written in P1.

@@ -10,3 +10,4 @@ Statuses: `in progress`, `done`, `blocked` (waiting for the team, with the reaso
 
 - Setup: `sure-zakat/` holds the full Sure app plus the Zakat feature (commit 17f84ca).
   Rules, sources and limits are in `sure-zakat/docs/zakat.md`.
+- T1 (P1 review): `in progress`. Reviewing commit 17f84ca of `sure-zakat/`.
