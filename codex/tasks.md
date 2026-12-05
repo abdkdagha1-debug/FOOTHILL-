@@ -64,3 +64,7 @@ Requested by the project owner after independent testing of `d69ab6b`. Execute `
 ## T7: Reconcile stored anniversaries after changing the hawl calendar
 
 Execute `prompts.md` P7. An independent test reproduced stale `current` anniversary rows after switching Hijri to Gregorian in `b62e12b`. Preserve superseded history and fix the current records without a migration. Respect the limits above.
+
+## T8: Correct the Gregorian source citation and demo documentation
+
+Execute `prompts.md` P8 after T7. The official Dar al-Ifta page labels the fatwa 8124 while the knowledge pack labels it 19862, and parts of the Zakat documentation describe old UI behavior. Keep this documentation and citation task separate from calculation changes. Respect the limits above.
