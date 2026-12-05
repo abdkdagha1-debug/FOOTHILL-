@@ -1,126 +1,199 @@
 <% currency = @report.currency %>
 <% nisab = @report.nisab_details_on(@date) %>
-<% split = @day&.at_or_above_nisab? ? @report.payment_split(@date, (@day.net * Zakat::Rules::ZAKAT_RATE).round(2), items: @items) : nil %>
-<% items = @items.sort_by { |item| [ { included: 0, deducted: 1 }.fetch(item.treatment, 2), item.account.name ] } %>
+<% zakat = @day&.at_or_above_nisab? ? (@day.net * Zakat::Rules::ZAKAT_RATE).round(2) : nil %>
+<% split = zakat ? @report.payment_split(@date, zakat, items: @items) : nil %>
+<% asset_sections = @breakdown.asset_sections %>
+<% deduction_sections = @breakdown.deduction_sections %>
+<% exchange_rates = @breakdown.exchange_rates %>
 
-<%= render DS::Dialog.new(variant: :drawer) do |dialog| %>
-  <% dialog.with_header(title: t(".title")) %>
-  <% dialog.with_body do %>
-    <div class="space-y-6" dir="<%= zakat_direction %>">
-      <p class="text-sm text-secondary"><%= t(".as_of_html", date: zakat_date(@date), hijri: zakat_hijri(@date)) %></p>
+<% content_for :page_header do %>
+  <div class="mb-6 space-y-3" dir="<%= zakat_direction %>">
+    <%= render DS::Link.new(variant: "ghost", icon: "arrow-left", text: t(".back"), href: zakat_path) %>
+    <div class="flex gap-4 justify-between items-center">
+      <div class="space-y-1">
+        <h1 class="text-xl lg:text-3xl font-medium text-primary"><%= t(".title") %></h1>
+        <p class="text-base text-secondary"><%= t(".as_of_html", date: zakat_date(@date), hijri: zakat_hijri(@date)) %></p>
+      </div>
+      <%= render DS::Link.new(
+            variant: "ghost",
+            icon: "languages",
+            text: t("zakat.shared.language_names.#{zakat_locale_toggle}"),
+            href: breakdown_zakat_path(request.query_parameters.merge(zakat_locale: zakat_locale_toggle)),
+            lang: zakat_locale_toggle
+          ) %>
+    </div>
+  </div>
+<% end %>
 
-      <section class="space-y-2">
-        <div class="bg-container-inset rounded-xl p-1">
-          <div class="bg-container rounded-lg shadow-border-xs px-3 py-1 divide-y divide-primary">
-            <%= render DS::DetailRow.new(label: t(".gross_assets"), value: zakat_money(@day&.gross_assets, currency)) %>
-            <%= render DS::DetailRow.new(label: t(".deductions"), value: zakat_money(@day&.deductions, currency)) %>
-            <%= render DS::DetailRow.new(label: t(".net_wealth"), value: zakat_money(@day&.net, currency)) %>
-            <%= render DS::DetailRow.new(label: t(".nisab"), value: zakat_money(nisab&.dig(:amount), currency)) %>
-            <% if @day&.at_or_above_nisab? %>
-              <%= render DS::DetailRow.new(label: t(".two_and_half_percent"), value: zakat_money((@day.net * Zakat::Rules::ZAKAT_RATE).round(2), currency)) %>
-            <% end %>
-            <% if split&.deferred&.positive? %>
-              <%= render DS::DetailRow.new(label: t(".deferred"), value: zakat_money(split.deferred, currency)) %>
-              <%= render DS::DetailRow.new(label: t(".payable_now"), value: zakat_money(split.payable_now, currency)) %>
-            <% end %>
-          </div>
+<div class="space-y-6 pb-6 lg:pb-12" dir="<%= zakat_direction %>">
+  <%= render DS::Card.new(class: "gap-6") do %>
+    <div class="space-y-1">
+      <p class="text-base text-secondary"><%= t(".two_and_half_percent") %></p>
+      <p class="text-4xl font-medium text-primary privacy-sensitive">
+        <%= zakat ? zakat_money(zakat, currency) : zakat_money(0, currency) %>
+      </p>
+      <% if @day.nil? %>
+        <p class="text-base text-destructive"><%= t(".no_data") %></p>
+      <% elsif zakat.nil? %>
+        <p class="text-base text-secondary"><%= t(".below_nisab") %></p>
+      <% end %>
+    </div>
+
+    <dl class="grid grid-cols-2 gap-3">
+      <% [ [ t(".gross_assets"), @day&.gross_assets ], [ t(".deductions"), @day&.deductions ],
+           [ t(".net_wealth"), @day&.net ], [ t(".nisab"), nisab&.dig(:amount) ] ].each do |label, amount| %>
+        <div class="bg-container-inset rounded-lg p-4 space-y-1">
+          <dt class="text-sm text-secondary"><%= label %></dt>
+          <dd class="text-xl font-medium text-primary privacy-sensitive break-words"><%= zakat_money(amount, currency) %></dd>
         </div>
+      <% end %>
+    </dl>
 
-        <% if split&.undecided&.positive? %>
-          <p class="text-sm text-secondary"><%= t(".undecided_html", amount: zakat_money(split.undecided, currency)) %></p>
+    <% if split&.deferred&.positive? || split&.undecided&.positive? %>
+      <div class="space-y-2">
+        <% if split.deferred.positive? %>
+          <%= render DS::DetailRow.new(label: t(".payable_now"), value: zakat_money(split.payable_now, currency)) %>
+          <%= render DS::DetailRow.new(label: t(".deferred"), value: zakat_money(split.deferred, currency)) %>
         <% end %>
+        <% if split.undecided.positive? %>
+          <p class="text-base text-secondary"><%= t(".undecided_html", amount: zakat_money(split.undecided, currency)) %></p>
+        <% end %>
+      </div>
+    <% end %>
 
-        <% if nisab %>
-          <% quote = nisab[:quote] %>
-          <p class="text-xs text-secondary">
-            <%= t(".nisab_explanation_html",
-                  grams: Zakat::Ledger::NISAB_GRAMS,
-                  price: zakat_money(quote.price_per_gram, quote.currency),
-                  date: zakat_date(quote.quoted_on),
-                  source: quote.manual? ? quote.source_reference : t("zakat.gold_sources.#{quote.source}")) %>
-            <% if nisab[:rate] %>
-              <%= t(".nisab_conversion_html", rate: zakat_ltr(nisab[:rate].round(4).to_s), from: quote.currency, to: currency) %>
-            <% end %>
-          </p>
-          <% unless quote.manual? %>
-            <p class="text-xs text-secondary"><%= t(".nisab_spot_note") %></p>
-            <%= render DS::Link.new(text: t(".add_gold_price"), variant: :default, href: new_zakat_gold_price_path(quoted_on: @date), frame: :modal, class: "text-xs") %>
+    <div class="space-y-2 text-base text-secondary">
+      <% if nisab %>
+        <% quote = nisab[:quote] %>
+        <p>
+          <%= t(".nisab_explanation_html",
+                grams: Zakat::Ledger::NISAB_GRAMS,
+                price: zakat_money(quote.price_per_gram, quote.currency),
+                date: zakat_date(quote.quoted_on),
+                source: quote.manual? ? quote.source_reference : t("zakat.gold_sources.#{quote.source}")) %>
+          <% if nisab[:rate] %>
+            <%= t(".nisab_conversion_html", rate: zakat_ltr(nisab[:rate].round(4).to_s), from: quote.currency, to: currency) %>
           <% end %>
-        <% else %>
-          <p class="text-xs text-destructive"><%= t(".nisab_missing") %></p>
-          <%= render DS::Link.new(text: t(".add_gold_price"), variant: :default, href: new_zakat_gold_price_path(quoted_on: @date), frame: :modal, class: "text-xs") %>
+        </p>
+        <% unless quote.manual? %>
+          <p><%= t(".nisab_spot_note") %></p>
+          <%= render DS::Link.new(text: t(".add_gold_price"), variant: :default, href: new_zakat_gold_price_path(quoted_on: @date), frame: :modal) %>
         <% end %>
+      <% else %>
+        <p class="text-destructive"><%= t(".nisab_missing") %></p>
+        <%= render DS::Link.new(text: t(".add_gold_price"), variant: :default, href: new_zakat_gold_price_path(quoted_on: @date), frame: :modal) %>
+      <% end %>
 
-        <% if (anniversary = @report.calculator.anniversaries.find { |result| result.anniversary_on == @date }) %>
-          <p class="text-xs text-secondary">
-            <%= t(".anniversary_html", start: zakat_date(anniversary.hawl_started_on)) %>
-            <%= link_to t(".change_hawl_start"), edit_zakat_profile_path, data: { turbo_frame: :modal }, class: "underline" %>
-          </p>
-        <% elsif (hawl_start = @report.calculator.current_hawl_started_on) && @date == @report.as_of %>
-          <p class="text-xs text-secondary">
-            <%= t(".hawl_html", start: zakat_date(hawl_start), anniversary: zakat_date(@report.next_anniversary_on)) %>
-            <%= link_to t(".change_hawl_start"), edit_zakat_profile_path, data: { turbo_frame: :modal }, class: "underline" %>
-          </p>
-        <% end %>
-      </section>
+      <% if (anniversary = @report.calculator.anniversaries.find { |result| result.anniversary_on == @date }) %>
+        <p>
+          <%= t(".anniversary_html", start: zakat_date(anniversary.hawl_started_on)) %>
+          <%= link_to t(".change_hawl_start"), edit_zakat_profile_path, data: { turbo_frame: :modal }, class: "text-link underline" %>
+        </p>
+      <% elsif (hawl_start = @report.calculator.current_hawl_started_on) && @date == @report.as_of %>
+        <p>
+          <%= t(".hawl_html", start: zakat_date(hawl_start), anniversary: zakat_date(@report.next_anniversary_on)) %>
+          <%= link_to t(".change_hawl_start"), edit_zakat_profile_path, data: { turbo_frame: :modal }, class: "text-link underline" %>
+        </p>
+      <% end %>
+    </div>
+  <% end %>
 
-      <section class="space-y-2">
-        <h3 class="text-sm font-medium text-primary"><%= t(".items") %></h3>
-        <% if items.empty? %>
-          <p class="text-sm text-secondary"><%= t(".no_items") %></p>
-        <% else %>
-          <div class="bg-container-inset rounded-xl p-1">
-            <ul class="bg-container rounded-lg shadow-border-xs divide-y divide-primary">
-              <% items.each do |item| %>
-                <li class="flex items-start justify-between gap-4 px-3 py-2.5">
+  <% [ [ t(".counted"), asset_sections ], [ t(".deducted"), deduction_sections ] ].each do |heading, sections| %>
+    <% next if sections.empty? %>
+    <section class="space-y-3">
+      <h2 class="text-xl font-medium text-primary"><%= heading %></h2>
+      <div class="space-y-4">
+        <% sections.each do |section| %>
+          <%= render DS::Card.new(class: "gap-4", data: { testid: "zakat-section-#{section.category}" }) do %>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                  <%= render DS::FilledIcon.new(icon: section.icon, size: "lg", variant: :container) %>
+                  <h3 class="text-lg font-medium text-primary"><%= t(".sections.#{section.category}.title") %></h3>
+                </div>
+                <p class="text-lg font-medium text-primary shrink-0 privacy-sensitive">
+                  <% if section.deduction? %><%= zakat_ltr("−") %><% end %><%= zakat_money(section.total, currency) %>
+                </p>
+              </div>
+              <p class="text-base text-secondary"><%= t(".sections.#{section.category}.how") %></p>
+            </div>
+
+            <ul class="bg-container-inset rounded-lg divide-y divide-primary">
+              <% section.items.each do |item| %>
+                <% share = @breakdown.partial_share(item) %>
+                <li class="flex items-center justify-between gap-4 px-4 py-3">
                   <div class="min-w-0 space-y-0.5">
-                    <p class="text-sm text-primary truncate"><%= item.account.name %></p>
-                    <p class="text-sm <%= item.problem? ? "text-destructive" : "text-secondary" %>">
-                      <%= t("zakat.reasons.#{item.reason}") %>
-                      <% if (entry = Zakat::Knowledge.for_rule(item.rule).find(&:url)) %>
-                        <%= link_to entry.citation_in(I18n.locale), entry.url, target: "_blank", rel: "noopener noreferrer", class: "text-link underline" %>
-                      <% end %>
-                    </p>
-                    <% if (fix_path = zakat_fix_path(item)) %>
-                      <%= link_to t(".fix"), fix_path, data: { turbo_frame: :modal }, class: "text-xs text-link underline" %>
-                    <% end %>
-                  </div>
-                  <div class="text-end shrink-0 privacy-sensitive">
-                    <% if item.included? %>
-                      <p class="text-sm text-primary"><%= zakat_money(item.counted_amount, currency) %></p>
-                    <% elsif item.deducted? %>
-                      <p class="text-sm text-primary"><%= zakat_ltr("−") %><%= zakat_money(item.counted_amount, currency) %></p>
-                    <% else %>
-                      <p class="text-sm text-secondary"><%= t(".not_counted") %></p>
-                    <% end %>
+                    <p class="text-base text-primary break-words"><%= item.account.name %></p>
                     <% if item.rate %>
-                      <p class="text-xs text-secondary"><%= zakat_money(item.original_amount, item.original_currency) %></p>
+                      <p class="text-sm text-secondary privacy-sensitive">
+                        <%= t(".row.converted_html", amount: zakat_money(item.original_amount, item.original_currency), rate: zakat_ltr(item.rate.round(4).to_s)) %>
+                      </p>
+                    <% end %>
+                    <% if share %>
+                      <p class="text-sm text-secondary privacy-sensitive">
+                        <%= t(section.deduction? ? ".row.due_share_html" : ".row.counted_share_html", share: zakat_ltr("#{share}%"), amount: zakat_money(item.converted_amount.abs, currency)) %>
+                      </p>
                     <% end %>
                   </div>
+                  <p class="text-base font-medium text-primary shrink-0 privacy-sensitive">
+                    <% if section.deduction? %><%= zakat_ltr("−") %><% end %><%= zakat_money(item.counted_amount, currency) %>
+                  </p>
                 </li>
               <% end %>
             </ul>
-          </div>
-        <% end %>
-      </section>
 
-      <section class="space-y-2">
-        <h3 class="text-sm font-medium text-primary"><%= t(".rules") %></h3>
-        <p class="text-sm text-secondary"><%= t("zakat.shared.madhab_statement") %></p>
-        <ul class="space-y-2 text-sm">
-          <% Zakat::Knowledge.entries.reject { |entry| entry.kind == "supporting" }.each do |entry| %>
-            <li class="text-secondary">
-              <%= entry.summary_in(I18n.locale) %>
-              <% if entry.url %>
+            <% if (entry = Zakat::Knowledge.for_rule(section.rule).find(&:url)) %>
+              <p class="text-sm text-secondary">
+                <%= t(".source") %>
                 <%= link_to entry.citation_in(I18n.locale), entry.url, target: "_blank", rel: "noopener noreferrer", class: "text-link underline" %>
-              <% else %>
-                <span class="text-primary"><%= entry.citation_in(I18n.locale) %></span>
-              <% end %>
-            </li>
+              </p>
+            <% end %>
           <% end %>
-        </ul>
-        <p class="text-sm text-secondary"><%= t(".policy_version", version: Zakat::Knowledge.policy_version) %></p>
-      </section>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <% if asset_sections.empty? && deduction_sections.empty? %>
+    <%= render DS::Card.new do %>
+      <p class="text-base text-secondary"><%= t(".no_items") %></p>
+    <% end %>
+  <% end %>
+
+  <% if exchange_rates.any? %>
+    <%= render DS::Card.new(class: "gap-3") do %>
+      <h2 class="text-lg font-medium text-primary"><%= t(".exchange_rates") %></h2>
+      <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <% exchange_rates.each do |code, rate| %>
+          <li class="bg-container-inset rounded-lg px-4 py-3 text-base text-primary">
+            <%= zakat_ltr("1 #{code} = #{rate.round(4)} #{currency}") %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% end %>
+
+  <%= render DS::Disclosure.new(variant: :card, body_class: "mt-3") do |disclosure| %>
+    <% disclosure.with_summary_content do %>
+      <div class="flex items-center gap-2">
+        <%= disclosure_chevron %>
+        <h2 class="text-lg font-medium text-primary"><%= t(".rules") %></h2>
+      </div>
+    <% end %>
+    <div class="space-y-3">
+      <p class="text-base text-secondary"><%= t("zakat.shared.madhab_statement") %></p>
+      <ul class="space-y-2 text-base">
+        <% Zakat::Knowledge.entries.reject { |entry| entry.kind == "supporting" }.each do |entry| %>
+          <li class="text-secondary">
+            <%= entry.summary_in(I18n.locale) %>
+            <% if entry.url %>
+              <%= link_to entry.citation_in(I18n.locale), entry.url, target: "_blank", rel: "noopener noreferrer", class: "text-link underline" %>
+            <% else %>
+              <span class="text-primary"><%= entry.citation_in(I18n.locale) %></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+      <p class="text-sm text-secondary"><%= t(".policy_version", version: Zakat::Knowledge.policy_version) %></p>
     </div>
   <% end %>
-<% end %>
+</div>

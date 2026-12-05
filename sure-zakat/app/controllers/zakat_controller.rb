@@ -15,6 +15,7 @@ class ZakatController < ApplicationController
     @date = breakdown_date
     @day = @report.calculator.day_on(@date)
     @items = @report.items_on(@date)
+    @breakdown = Zakat::Breakdown.new(@items)
   end
 
   private
@@ -24,7 +25,7 @@ class ZakatController < ApplicationController
 
     def breakdown_date
       date = Zakat::Timeline::Filter.parse_date(params[:date])
-      # Opened from the page, the drawer explains the headline figure: the
+      # Opened from the page, the breakdown explains the headline figure: the
       # anniversary that made Zakat due, or today's estimate.
       return @report.due_anniversary&.anniversary_on || @report.as_of if date.nil?
       return @report.as_of if date > @report.as_of

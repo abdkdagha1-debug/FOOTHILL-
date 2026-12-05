@@ -14,8 +14,7 @@
               variant: "outline",
               icon: "calculator",
               text: t(".how_calculated"),
-              href: breakdown_zakat_path,
-              frame: :drawer
+              href: breakdown_zakat_path
             ) %>
         <% if Current.family.assistant_enabled? && Current.user.ai_enabled? %>
           <%= render DS::Link.new(

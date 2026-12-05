@@ -51,7 +51,7 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", "Zakat"
     assert_includes response.body, "Zakat due"
     assert_select "[data-controller='zakat-chart']"
-    assert_select "a[href='#{breakdown_zakat_path}'][data-turbo-frame='drawer']"
+    assert_select "a[href='#{breakdown_zakat_path}']:not([data-turbo-frame])"
   end
 
   test "shows the Zakat pages in Arabic, right to left, for an Arabic user" do
@@ -89,6 +89,26 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
       assert_select "a[href='#{url}']"
     end
     assert_includes response.body, Zakat::Knowledge.policy_version
+  end
+
+  test "the breakdown page groups what counted by kind and leaves out what did not" do
+    start = Date.new(2024, 1, 1)
+    car = zakat_account(Vehicle, name: "Family car")
+    pension = zakat_account(Investment, name: "Pension")
+    undecided = zakat_account(Investment, name: "Undecided shares")
+    balances!(car, start => 30_000)
+    balances!(pension, start => 40_000)
+    balances!(undecided, start => 5_000)
+    Zakat::HoldingIntent.create!(account: pension, intent: "long_term", effective_on: start)
+
+    get breakdown_zakat_url(date: Date.current)
+
+    assert_response :success
+    assert_select "[data-testid='zakat-section-cash'] li", text: /Cash/
+    assert_select "[data-testid='zakat-section-long_term_investments'] li", text: /Pension.*25%/m
+    listed = css_select("[data-testid^='zakat-section-']").map(&:text).join
+    assert_not_includes listed, "Family car"
+    assert_not_includes listed, "Undecided shares"
   end
 
   test "a due Zakat sits beside the wealth and nisab of its own anniversary" do

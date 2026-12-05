@@ -10,7 +10,7 @@ import {
 // categories. Values are computed server-side; null values (unselected or
 // unknown days) are drawn as gaps, never as zero. Hawl events are marked on
 // the axis. Selecting a day (click, or Enter after moving with the arrow
-// keys) opens that day's calculation details in the drawer.
+// keys) opens that day's calculation details page.
 export default class extends Controller {
   static values = {
     data: Object,
@@ -226,9 +226,9 @@ export default class extends Controller {
     const point = this._points[index];
     if (!point || !this.breakdownUrlValue) return;
 
-    const frame = document.getElementById("drawer");
-    const url = `${this.breakdownUrlValue}?date=${encodeURIComponent(point.date)}`;
-    if (frame) frame.src = url;
+    Turbo.visit(
+      `${this.breakdownUrlValue}?date=${encodeURIComponent(point.date)}`,
+    );
   }
 
   _onKeydown = (event) => {

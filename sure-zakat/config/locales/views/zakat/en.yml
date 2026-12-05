@@ -158,10 +158,49 @@ en:
       hawl_html: Hawl started %{start}; anniversary %{anniversary}.
       change_hawl_start: Change
       anniversary_html: Anniversary of the hawl that started %{start}.
-      items: Accounts
-      no_items: No accounts on this date.
-      fix: Fix
-      not_counted: Not counted
+      back: Back to Zakat
+      no_data: Some information is missing for this date, so the amount cannot be worked out yet.
+      below_nisab: Net zakatable wealth is below the nisab, so no Zakat is due on this date.
+      counted: What counted
+      deducted: What was deducted
+      no_items: Nothing counted toward Zakat on this date.
+      source: 'Source:'
+      exchange_rates: Exchange rates used
+      row:
+        converted_html: '%{amount} at a rate of %{rate}'
+        counted_share_html: '%{share} of a value of %{amount}'
+        due_share_html: '%{share} of a balance of %{amount} falls due this lunar year'
+      sections:
+        cash:
+          title: Cash and bank accounts
+          how: Cash and bank balances count in full.
+        trade_investments:
+          title: Investments held to trade
+          how: Held to sell, so their full market value counts.
+        long_term_investments:
+          title: Long-term investments
+          how: 25% of the market value counts, an estimate used when the companies' zakatable assets are unknown.
+        trade_property:
+          title: Property for sale
+          how: Bought to sell, so its market value counts.
+        precious_metals:
+          title: Gold and silver
+          how: Counted at their recorded value.
+        receivables:
+          title: Money owed to you
+          how: Counts by what is still owed to you, when the borrower acknowledges it and can repay.
+        crypto:
+          title: Crypto
+          how: BTC, USDT, USDC and PAXG count in full; other coins count when held to resell.
+        credit_cards:
+          title: Credit cards
+          how: The balance is due now, so it is deducted in full.
+        loans:
+          title: Loans
+          how: Overdue amounts and installments due within the coming lunar year are deducted.
+        other_liabilities:
+          title: Other debts
+          how: Installments due within the coming lunar year are deducted.
       rules: Rules and sources
       deferred: Can wait until collected
       payable_now: Payable now

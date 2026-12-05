@@ -24,8 +24,37 @@ class Zakat::Report
   def calculator
     @calculator ||= Zakat::Calculator.new(
       ledger: ledger,
-      known_hawl_started_on: user.zakat_profile&.known_hawl_started_on
+      known_hawl_started_on: user.zakat_profile&.known_hawl_started_on,
+      cache_key: history_fingerprint
     )
+  end
+
+  # Changes whenever any record the daily history reads is added, changed or
+  # removed: the accounts and their details, balances, entries and transfers,
+  # holdings, intents, exchange rates and gold prices, or the policy and date.
+  # Amounts are summed too (weighted by date), so a bulk update that skips
+  # updated_at still changes it.
+  def history_fingerprint
+    ids = ledger.account_ids.sort
+    currencies = (ledger.accounts.map(&:currency) + [ family.currency, Zakat::Ledger::NISAB_REFERENCE_CURRENCY ]).uniq
+    stamp = Arel.sql("MAX(updated_at), COUNT(*)")
+    accountables = ledger.accounts.group_by(&:accountable_type).map do |type, accounts|
+      [ type, type.constantize.where(id: accounts.map(&:accountable_id)).pick(stamp) ]
+    end
+
+    parts = [
+      Zakat::Knowledge.policy_version, as_of, family.id, family.currency, ids,
+      Account.where(id: ids).pick(stamp),
+      accountables.sort_by(&:first),
+      Balance.where(account_id: ids).pick(Arel.sql("MAX(updated_at), COUNT(*), SUM(end_balance), SUM(end_balance * (date - DATE '2000-01-01'))")),
+      Entry.where(account_id: ids).pick(Arel.sql("MAX(updated_at), COUNT(*), SUM(amount), SUM(amount * (date - DATE '2000-01-01'))")),
+      Transfer.pick(stamp),
+      Holding.where(account_id: ids).pick(Arel.sql("MAX(updated_at), COUNT(*), SUM(qty * (date - DATE '2000-01-01'))")),
+      Zakat::HoldingIntent.where(account_id: ids).pick(stamp),
+      ExchangeRate.where(from_currency: currencies).or(ExchangeRate.where(to_currency: currencies)).maximum(:updated_at),
+      GoldPrice.visible_to(family).pick(stamp)
+    ]
+    Digest::SHA256.hexdigest(parts.to_json)
   end
 
   def accounts?

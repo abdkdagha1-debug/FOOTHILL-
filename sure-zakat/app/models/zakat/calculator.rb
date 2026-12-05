@@ -24,14 +24,37 @@ class Zakat::Calculator
 
   attr_reader :ledger, :rules, :known_hawl_started_on
 
-  def initialize(ledger:, known_hawl_started_on: nil)
+  # cache_key fingerprints everything the daily history is computed from;
+  # with one, the history is reused across requests until that data changes.
+  def initialize(ledger:, known_hawl_started_on: nil, cache_key: nil)
     @ledger = ledger
     @rules = Zakat::Rules.new(ledger)
     @known_hawl_started_on = known_hawl_started_on
+    @cache_key = cache_key
   end
 
   def days
-    @days ||= build_days
+    @days ||= @cache_key ? self.class.cached_days(@cache_key) { build_days } : build_days
+  end
+
+  # Recent histories kept in this process, least recently used dropped
+  # first. The days are immutable, so requests can share them.
+  DAYS_CACHE_SIZE = 32
+  @days_cache = {}
+  @days_cache_lock = Mutex.new
+
+  def self.cached_days(key)
+    @days_cache_lock.synchronize do
+      days = @days_cache.delete(key)
+      return @days_cache[key] = days if days
+    end
+
+    days = yield.freeze
+    @days_cache_lock.synchronize do
+      @days_cache[key] = days
+      @days_cache.shift while @days_cache.size > DAYS_CACHE_SIZE
+    end
+    days
   end
 
   def day_on(date)
@@ -86,7 +109,7 @@ class Zakat::Calculator
 
     Day.new(
       date: date, gross_assets: gross, deductions: deductions, net: gross - deductions,
-      nisab: nisab, by_category: by_category.to_h, missing_categories: missing_categories, review: review
+      nisab: nisab, by_category: {}.merge(by_category).freeze, missing_categories: missing_categories.freeze, review: review
     )
   end
 

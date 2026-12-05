@@ -1,6 +1,6 @@
 # The Zakat pages can be switched between Arabic and English from the page
 # itself, whatever the app's own language is. The choice is kept in the
-# session so the drawer and the modals follow the page.
+# session so the breakdown and the modals follow the page.
 module ZakatLocalizable
   extend ActiveSupport::Concern
 

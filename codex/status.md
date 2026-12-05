@@ -184,3 +184,28 @@ caption to "spot price by default; a local price you enter takes precedence".
     (dev log, warm).
   - Tests: every Zakat test file plus `portfolios_controller_test.rb`: 120 runs, 2419 assertions, 0 failures.
     `rubocop` on both files: no offenses.
+
+## Owner request: breakdown page and repeat-visit speed (no task number)
+
+- `done` in this commit. Asked by the owner while Codex was offline.
+  - "How was this calculated?" is now a full page (`/zakat/breakdown`) instead of a narrow drawer: a headline
+    card (Zakat, zakatable assets, deductions, net, nisab, gold price and hawl), then "What counted" grouped by
+    kind (cash, investments to trade, long-term investments, property for sale, gold and silver, money owed,
+    crypto) and "What was deducted" (credit cards, loans, other debts). Each section has its total, a one-line
+    rule, every account with its original currency and rate, the counted share where only part counts
+    (25% of long-term shares, the coming year's loan installments) and its source. Exchange rates used are
+    listed; rules and sources sit in a collapsed disclosure. Larger type throughout.
+  - By the owner's decision, items that add nothing (left out, waiting for a decision, or zero) are not listed
+    on that page. The summary card on `/zakat` still warns when information is missing.
+  - The page button, the chart click and the chat's "How was this calculated?" link open the page.
+    New `Zakat::Breakdown` groups the items; new locale keys in en and ar.
+  - Speed: the daily history is kept per process (32 most recent, LRU) keyed by a fingerprint of its inputs:
+    accounts and accountables, balances, entries, transfers, holdings, intents, exchange rates, gold prices,
+    policy version and date. Counts, latest `updated_at` and date-weighted amount sums are included so bulk
+    updates that skip timestamps still invalidate it. Cached days are frozen.
+  - Timing (dev, warm, curl): `/zakat` 3.3-4.7 s → ~1.2 s; `/zakat/breakdown` 2.6 s → ~1.6 s.
+  - Tests: new `test/models/zakat/history_cache_test.rb` and a breakdown grouping test. Every Zakat test plus
+    portfolios, chats and messages: 153 runs, 2548 assertions, 0 failures. `rubocop` (7 files): no offenses.
+    `erb_lint` (3 views): clean. `biome` on the chart controller: clean.
+  - Local only: the demo user `user@example.com` was made super admin in the dev database so the Anthropic key
+    can be entered from Settings → Self-Hosting. No code change for that.
